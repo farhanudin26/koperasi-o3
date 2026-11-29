@@ -1,0 +1,420 @@
+
+{% extends "base.html" %}
+
+{% block title %}Edit Produk | KOPERASI O{% endblock %}
+
+{% block page_heading %}Edit Produk{% endblock %}
+{% block page_subheading %}Perbarui informasi produk KOPERASI O{% endblock %}
+
+{% block extra_css %}
+<style>
+    .edit-product-wrapper {
+        max-width: 760px;
+        margin: 0 auto;
+    }
+
+    .edit-product-card {
+        background: #fff;
+        border: 1px solid #e9edf5;
+        border-radius: 18px;
+        padding: 28px;
+        box-shadow: 0 5px 20px rgba(20, 35, 70, .05);
+    }
+
+    .edit-product-icon {
+        width: 58px;
+        height: 58px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 16px;
+        background: #eef2ff;
+        color: #4f46e5;
+        font-size: 26px;
+        margin-bottom: 18px;
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: #334155;
+        margin-bottom: 8px;
+    }
+
+    .form-control {
+        padding: 11px 13px;
+        border-radius: 10px;
+        border-color: #dce2ec;
+    }
+
+    .form-control:focus {
+        border-color: #6366f1;
+        box-shadow: 0 0 0 3px rgba(99, 102, 241, .12);
+    }
+
+    .form-control:read-only {
+        background: #f1f5f9;
+        color: #64748b;
+        cursor: not-allowed;
+    }
+
+    .form-section-title {
+        font-size: 14px;
+        font-weight: 700;
+        color: #64748b;
+        text-transform: uppercase;
+        letter-spacing: .5px;
+        margin: 24px 0 16px;
+    }
+
+    .current-image-wrapper,
+    .preview-wrapper {
+        margin-top: 12px;
+        padding: 14px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+    }
+
+    .product-image {
+        width: 130px;
+        height: 130px;
+        object-fit: cover;
+        border-radius: 10px;
+        border: 1px solid #e2e8f0;
+        background: #fff;
+    }
+
+    .image-placeholder {
+        width: 130px;
+        height: 130px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #f1f5f9;
+        color: #94a3b8;
+        border-radius: 10px;
+        font-size: 35px;
+    }
+
+    .stock-info {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 13px;
+        background: #eff6ff;
+        border: 1px solid #bfdbfe;
+        border-radius: 10px;
+        color: #1e40af;
+        font-size: 13px;
+        margin-top: 10px;
+    }
+
+    @media (max-width: 576px) {
+        .edit-product-card {
+            padding: 20px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="edit-product-wrapper">
+
+    <div class="edit-product-card">
+
+        <div class="edit-product-icon">
+            <i class="bi bi-pencil-square"></i>
+        </div>
+
+        <h5 class="fw-bold mb-1">Edit Informasi Produk</h5>
+
+        <p class="text-muted small mb-4">
+            Perbarui nama, harga, atau gambar produk.
+        </p>
+
+        <form action="" method="POST" enctype="multipart/form-data"
+              id="editProductForm">
+
+            <!-- Informasi Produk -->
+            <div class="form-section-title">
+                <i class="bi bi-info-circle me-1"></i>
+                Informasi Produk
+            </div>
+
+            <div class="mb-3">
+                <label for="name" class="form-label">
+                    Nama Produk
+                </label>
+
+                <input
+                    type="text"
+                    id="name"
+                    name="name"
+                    value="{{ product.name }}"
+                    class="form-control"
+                    maxlength="150"
+                    required
+                >
+            </div>
+
+            <div class="mb-3">
+                <label for="price" class="form-label">
+                    Harga Produk (Rupiah)
+                </label>
+
+                <div class="input-group">
+                    <span class="input-group-text">Rp</span>
+
+                    <input
+                        type="number"
+                        id="price"
+                        name="price"
+                        value="{{ product.price }}"
+                        class="form-control"
+                        min="0"
+                        step="1"
+                        required
+                    >
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label for="stock" class="form-label">
+                    Stok Produk
+                </label>
+
+                <div class="input-group">
+                    <input
+                        type="number"
+                        id="stock"
+                        name="stock"
+                        value="{{ product.stock }}"
+                        class="form-control"
+                        readonly
+                    >
+
+                    <span class="input-group-text">Unit</span>
+                </div>
+
+                <div class="stock-info">
+                    <i class="bi bi-info-circle fs-5"></i>
+
+                    <div>
+                        Stok tidak dapat diubah melalui halaman ini.
+                        Gunakan menu <strong>Update Stock</strong> untuk mengubah stok produk.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Gambar Produk -->
+            <div class="form-section-title">
+                <i class="bi bi-image me-1"></i>
+                Gambar Produk
+            </div>
+
+            <div class="mb-3">
+
+                <label class="form-label">
+                    Gambar Saat Ini
+                </label>
+
+                <div class="current-image-wrapper">
+
+                    <div class="d-flex align-items-center gap-3 flex-wrap">
+
+                        {% if product.image %}
+
+                            <img
+                                src="{{ url_for('static', filename='uploads/products/' ~ product.image) }}"
+                                alt="{{ product.name }}"
+                                class="product-image"
+                                id="currentImage"
+                            >
+
+                        {% else %}
+
+                            <div class="image-placeholder" id="currentImage">
+                                <i class="bi bi-image"></i>
+                            </div>
+
+                        {% endif %}
+
+                        <div>
+                            <div class="fw-semibold text-dark">
+                                {{ product.image if product.image else 'Belum ada gambar' }}
+                            </div>
+
+                            <small class="text-muted">
+                                Gambar produk yang tersimpan saat ini.
+                            </small>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="mb-3">
+
+                <label for="image" class="form-label">
+                    Ganti Gambar Produk
+                </label>
+
+                <input
+                    type="file"
+                    id="image"
+                    name="image"
+                    class="form-control"
+                    accept="image/jpeg,image/png,image/webp"
+                >
+
+                <div class="form-text">
+                    Kosongkan jika tidak ingin mengganti gambar.
+                    Format JPG, PNG, atau WEBP. Maksimal 2 MB.
+                </div>
+
+            </div>
+
+            <!-- Preview Gambar Baru -->
+            <div class="preview-wrapper" id="previewWrapper"
+                 style="display: none;">
+
+                <div class="d-flex align-items-center gap-3 flex-wrap">
+
+                    <img
+                        src=""
+                        alt="Preview gambar baru"
+                        id="imagePreview"
+                        class="product-image"
+                    >
+
+                    <div>
+                        <div class="fw-semibold" id="fileName">
+                            Gambar Baru
+                        </div>
+
+                        <small class="text-muted" id="fileSize"></small>
+
+                        <div class="mt-2">
+                            <button
+                                type="button"
+                                class="btn btn-sm btn-outline-danger"
+                                id="removeImage"
+                            >
+                                <i class="bi bi-trash me-1"></i>
+                                Batalkan Gambar Baru
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- Tombol -->
+            <div class="d-flex gap-2 flex-wrap mt-4">
+
+                <button type="submit"
+                        class="btn btn-primary px-4"
+                        id="submitButton">
+
+                    <i class="bi bi-check-circle me-1"></i>
+                    Simpan Perubahan
+
+                </button>
+
+                <a href="{{ url_for('api_bp.products') }}"
+                   class="btn btn-light border px-4">
+
+                    <i class="bi bi-arrow-left me-1"></i>
+                    Kembali
+
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const imageInput = document.getElementById('image');
+    const imagePreview = document.getElementById('imagePreview');
+    const previewWrapper = document.getElementById('previewWrapper');
+    const fileName = document.getElementById('fileName');
+    const fileSize = document.getElementById('fileSize');
+    const removeImage = document.getElementById('removeImage');
+
+    const allowedTypes = [
+        'image/jpeg',
+        'image/png',
+        'image/webp'
+    ];
+
+    imageInput.addEventListener('change', function () {
+
+        const file = this.files[0];
+
+        if (!file) {
+            return;
+        }
+
+        if (!allowedTypes.includes(file.type)) {
+            alert('Format gambar tidak didukung. Gunakan JPG, PNG, atau WEBP.');
+            this.value = '';
+            return;
+        }
+
+        if (file.size > 2 * 1024 * 1024) {
+            alert('Ukuran gambar maksimal 2 MB.');
+            this.value = '';
+            return;
+        }
+
+        const reader = new FileReader();
+
+        reader.onload = function (event) {
+
+            imagePreview.src = event.target.result;
+
+            fileName.textContent = file.name;
+            fileSize.textContent =
+                (file.size / 1024).toFixed(1) + ' KB';
+
+            previewWrapper.style.display = 'block';
+        };
+
+        reader.readAsDataURL(file);
+    });
+
+    // Batalkan gambar baru
+    removeImage.addEventListener('click', function () {
+
+        imageInput.value = '';
+        imagePreview.src = '';
+
+        previewWrapper.style.display = 'none';
+
+    });
+
+    // Cegah submit ganda
+    document.getElementById('editProductForm')
+        .addEventListener('submit', function () {
+
+            const button = document.getElementById('submitButton');
+
+            button.disabled = true;
+
+            button.innerHTML =
+                '<span class="spinner-border spinner-border-sm me-1"></span> Menyimpan...';
+
+        });
+</script>
+{% endblock %}

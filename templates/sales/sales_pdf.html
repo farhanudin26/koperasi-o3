@@ -1,0 +1,291 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Laporan Penjualan - KOPERASI O</title>
+
+    <style>
+        @page {
+            size: A4 landscape;
+            margin: 15mm;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "DejaVu Sans", sans-serif;
+            font-size: 10px;
+            color: #334155;
+            margin: 0;
+        }
+
+        .header {
+            border-bottom: 3px solid #4f46e5;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+
+        .header-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .brand {
+            font-size: 24px;
+            font-weight: bold;
+            color: #312e81;
+            margin: 0;
+        }
+
+        .subtitle {
+            color: #64748b;
+            font-size: 10px;
+            margin-top: 4px;
+        }
+
+        .contact {
+            text-align: right;
+            color: #64748b;
+            font-size: 9px;
+            line-height: 1.7;
+        }
+
+        .report-title {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .report-title h2 {
+            color: #1e293b;
+            font-size: 19px;
+            margin: 0 0 5px;
+            letter-spacing: 1px;
+        }
+
+        .report-title p {
+            color: #94a3b8;
+            font-size: 10px;
+            margin: 0;
+        }
+
+        .report-info {
+            width: 100%;
+            margin-bottom: 15px;
+            color: #64748b;
+            font-size: 9px;
+        }
+
+        .report-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        .report-table th {
+            background-color: #312e81;
+            color: #fff;
+            padding: 10px 8px;
+            text-align: left;
+            font-size: 9px;
+            border: 1px solid #312e81;
+        }
+
+        .report-table td {
+            padding: 9px 8px;
+            border: 1px solid #e2e8f0;
+            font-size: 9px;
+            vertical-align: middle;
+        }
+
+        .report-table tbody tr:nth-child(even) {
+            background-color: #f8fafc;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .text-right {
+            text-align: right;
+        }
+
+        .nowrap {
+            white-space: nowrap;
+        }
+
+        .summary-table {
+            width: 100%;
+            margin-top: 20px;
+            border-collapse: collapse;
+        }
+
+        .summary-table td {
+            padding: 12px;
+            background: #f1f5f9;
+            border: 1px solid #e2e8f0;
+        }
+
+        .summary-label {
+            color: #64748b;
+            font-weight: bold;
+            font-size: 10px;
+        }
+
+        .summary-value {
+            color: #312e81;
+            font-size: 15px;
+            font-weight: bold;
+            text-align: right;
+        }
+
+        .empty-row {
+            text-align: center;
+            padding: 20px !important;
+            color: #94a3b8;
+        }
+
+        .footer {
+            margin-top: 25px;
+            padding-top: 10px;
+            border-top: 1px dashed #cbd5e1;
+            text-align: center;
+            font-size: 8px;
+            color: #94a3b8;
+        }
+
+        tr {
+            page-break-inside: avoid;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- HEADER -->
+    <div class="header">
+        <table class="header-table">
+            <tr>
+                <td>
+                    <h1 class="brand">KOPERASI O</h1>
+                    <div class="subtitle">
+                        Sistem Informasi Penjualan
+                    </div>
+                </td>
+
+                <td class="contact">
+                    Jl. Raya Wangun Kelurahan Sindangsari<br>
+                    Bogor Timur<br>
+                    Telp: 0831-9263-0720
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- JUDUL LAPORAN -->
+    <div class="report-title">
+        <h2>LAPORAN DATA PENJUALAN</h2>
+        <p>Rekapitulasi transaksi penjualan KOPERASI O</p>
+    </div>
+
+    <div class="report-info">
+        Dokumen ini berisi data transaksi penjualan yang tercatat dalam sistem.
+    </div>
+
+    <!-- TABEL PENJUALAN -->
+    <table class="report-table">
+        <thead>
+            <tr>
+                <th style="width: 5%;" class="text-center">No.</th>
+                <th style="width: 23%;">Nama Pelanggan</th>
+                <th style="width: 17%;">Tanggal Penjualan</th>
+                <th style="width: 18%;" class="text-right">Total Harga</th>
+                <th style="width: 18%;" class="text-right">Total Bayar</th>
+                <th style="width: 19%;">Kasir</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for sale in sales %}
+            <tr>
+                <td class="text-center">{{ loop.index }}</td>
+
+                <td>
+                    {% if sale.customer %}
+                        {{ sale.customer.name or 'Customer' }}
+                    {% else %}
+                        Non Member
+                    {% endif %}
+                </td>
+
+                <td class="nowrap">
+                    {{ sale.sale_date.strftime('%d-%m-%Y') if sale.sale_date else '-' }}
+                </td>
+
+                <td class="text-right nowrap">
+                    Rp {{ "{:,.0f}".format(sale.total_price or 0).replace(',', '.') }}
+                </td>
+
+                <td class="text-right nowrap">
+                    Rp {{ "{:,.0f}".format(sale.total_pay or 0).replace(',', '.') }}
+                </td>
+
+                <td>
+                    {{ sale.user.name if sale.user and sale.user.name else '-' }}
+                </td>
+            </tr>
+
+            {% else %}
+            <tr>
+                <td colspan="6" class="empty-row">
+                    Belum ada data penjualan.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <!-- RINGKASAN -->
+    {% set ns = namespace(total_sales=0, total_payment=0, transaction_count=0) %}
+
+    {% for sale in sales %}
+        {% set ns.total_sales = ns.total_sales + (sale.total_price or 0) %}
+        {% set ns.total_payment = ns.total_payment + (sale.total_pay or 0) %}
+        {% set ns.transaction_count = ns.transaction_count + 1 %}
+    {% endfor %}
+
+    <table class="summary-table">
+        <tr>
+            <td style="width: 33%;">
+                <div class="summary-label">Total Transaksi</div>
+                <div class="summary-value">
+                    {{ ns.transaction_count }} Transaksi
+                </div>
+            </td>
+
+            <td style="width: 33%;">
+                <div class="summary-label">Total Harga Penjualan</div>
+                <div class="summary-value">
+                    Rp {{ "{:,.0f}".format(ns.total_sales).replace(',', '.') }}
+                </div>
+            </td>
+
+            <td style="width: 34%;">
+                <div class="summary-label">Total Pembayaran</div>
+                <div class="summary-value">
+                    Rp {{ "{:,.0f}".format(ns.total_payment).replace(',', '.') }}
+                </div>
+            </td>
+        </tr>
+    </table>
+
+    <!-- FOOTER -->
+    <div class="footer">
+        Laporan ini dibuat secara otomatis oleh sistem KOPERASI O.<br>
+        Simpan dokumen ini sebagai arsip laporan penjualan.
+    </div>
+
+</body>
+</html>

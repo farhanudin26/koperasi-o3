@@ -1,0 +1,554 @@
+
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}KOPERASI O{% endblock %}</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-dark: #3730a3;
+            --secondary: #2563eb;
+            --background: #f5f6fc;
+            --text: #202945;
+            --muted: #9299aa;
+            --sidebar-width: 255px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: 'Poppins', sans-serif;
+            background: var(--background);
+            color: var(--text);
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            width: var(--sidebar-width);
+            padding: 28px 18px;
+            background: linear-gradient(160deg, #252c67, #3730a3 55%, #4f46e5);
+            color: white;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            transition: transform .3s ease;
+            overflow-y: auto;
+        }
+
+        .sidebar-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0 12px 35px;
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .brand-icon {
+            width: 43px;
+            height: 43px;
+            border-radius: 13px;
+            background: rgba(255,255,255,.16);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+        }
+
+        .menu-label {
+            padding: 0 13px;
+            margin: 8px 0 13px;
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            color: rgba(255,255,255,.5);
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .sidebar-menu li {
+            margin-bottom: 7px;
+        }
+
+        .sidebar-menu a {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 13px 15px;
+            color: rgba(255,255,255,.75);
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 500;
+            border-radius: 11px;
+            transition: .25s;
+        }
+
+        .sidebar-menu a i {
+            font-size: 17px;
+            width: 21px;
+            text-align: center;
+        }
+
+        .sidebar-menu a:hover,
+        .sidebar-menu a.active {
+            background: rgba(255,255,255,.17);
+            color: white;
+            transform: translateX(3px);
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+            padding-top: 25px;
+        }
+
+        .sidebar-profile {
+            padding: 15px 12px;
+            margin-bottom: 15px;
+            border-radius: 13px;
+            background: rgba(255,255,255,.10);
+            display: flex;
+            align-items: center;
+            gap: 11px;
+        }
+
+        .profile-avatar {
+            width: 37px;
+            height: 37px;
+            min-width: 37px;
+            border-radius: 50%;
+            background: white;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+        }
+
+        .profile-detail {
+            min-width: 0;
+        }
+
+        .profile-detail strong {
+            display: block;
+            font-size: 11px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .profile-detail small {
+            font-size: 9px;
+            color: rgba(255,255,255,.65);
+            text-transform: capitalize;
+        }
+
+        /* MAIN CONTENT */
+
+        .main-content {
+            margin-left: var(--sidebar-width);
+            min-height: 100vh;
+            padding: 30px 38px;
+            transition: .3s;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 28px;
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .topbar h5 {
+            margin: 0;
+            font-size: 17px;
+            font-weight: 700;
+        }
+
+        .topbar p {
+            margin: 4px 0 0;
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .topbar-date {
+            background: white;
+            padding: 11px 16px;
+            border-radius: 11px;
+            color: #626b80;
+            font-size: 11px;
+            box-shadow: 0 3px 15px rgba(30,40,80,.04);
+        }
+
+        .mobile-toggle {
+            display: none;
+            width: 40px;
+            height: 40px;
+            border: none;
+            border-radius: 10px;
+            background: white;
+            color: var(--primary);
+            font-size: 20px;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(10,15,40,.4);
+            z-index: 999;
+        }
+
+        .sidebar-overlay.show {
+            display: block;
+        }
+
+        /* PAGE CONTENT */
+
+        .page-content {
+            min-height: calc(100vh - 150px);
+            animation: fadeIn .45s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* COMMON COMPONENTS */
+
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 4px 18px rgba(30,40,80,.045);
+        }
+
+        .btn-primary {
+            background: linear-gradient(100deg, #4f46e5, #2563eb);
+            border: none;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(100deg, #3730a3, #1d4ed8);
+        }
+
+        .form-control,
+        .form-select {
+            border-radius: 9px;
+            border-color: #e4e7ef;
+            font-size: 12px;
+            padding: 11px 13px;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: #6366f1;
+            box-shadow: 0 0 0 4px rgba(99,102,241,.10);
+        }
+
+        .table {
+            font-size: 12px;
+            vertical-align: middle;
+        }
+
+        .table thead th {
+            background: #f7f8fc;
+            color: #626b80;
+            font-weight: 600;
+            border-bottom: none;
+            padding: 14px;
+        }
+
+        .table tbody td {
+            padding: 13px 14px;
+            color: #4b5369;
+        }
+
+        .badge {
+            font-weight: 500;
+            padding: 7px 10px;
+        }
+
+        .footer {
+            margin-top: 35px;
+            padding: 20px 0 5px;
+            border-top: 1px solid #e9ebf3;
+            text-align: center;
+            font-size: 10px;
+            color: #a0a7b8;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.show {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 20px 16px;
+            }
+
+            .mobile-toggle {
+                display: flex;
+            }
+
+            .topbar {
+                margin-bottom: 23px;
+            }
+
+            .topbar-date {
+                display: none;
+            }
+        }
+    </style>
+
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+
+        <div class="sidebar-brand">
+            <div class="brand-icon">
+                <i class="bi bi-shop"></i>
+            </div>
+            <span>KOPERASI O<sup>3</sup></span>
+        </div>
+
+        <div class="menu-label">MENU UTAMA</div>
+
+        <ul class="sidebar-menu">
+
+            <li>
+                <a href="{{ url_for('dashboard') }}"
+                   class="{% if request.endpoint == 'dashboard' %}active{% endif %}">
+                    <i class="bi bi-grid-1x2-fill"></i>
+                    Dashboard
+                </a>
+            </li>
+
+            {% if current_user.is_authenticated and current_user.role == 'admin' %}
+
+            <li>
+                <a href="{{ url_for('api_bp.users') }}"
+                   class="{% if request.endpoint == 'api_bp.users' %}active{% endif %}">
+                    <i class="bi bi-people"></i>
+                    Users
+                </a>
+            </li>
+
+            {% endif %}
+
+            {% if current_user.is_authenticated and current_user.role in ['admin', 'penjual'] %}
+
+            <li>
+                <a href="{{ url_for('api_bp.products') }}"
+                   class="{% if request.endpoint == 'api_bp.products' %}active{% endif %}">
+                    <i class="bi bi-box-seam"></i>
+                    Products
+                </a>
+            </li>
+
+            <li>
+                <a href="{{ url_for('api_bp.sales') }}"
+                   class="{% if request.endpoint == 'api_bp.sales' %}active{% endif %}">
+                    <i class="bi bi-receipt"></i>
+                    Sales
+                </a>
+            </li>
+
+            {% endif %}
+
+
+{% if current_user.is_authenticated and current_user.role == 'pembeli' %}
+
+<li>
+    <a href="{{ url_for('api_bp.catalog') }}"
+       class="{% if request.endpoint == 'api_bp.catalog' %}active{% endif %}">
+        <i class="bi bi-bag"></i>
+        Katalog Produk
+    </a>
+</li>
+
+<li>
+    <a href="{{ url_for('api_bp.buyer_cart') }}"
+       class="{% if request.endpoint in ['api_bp.buyer_cart', 'api_bp.cart_remove'] %}active{% endif %}">
+        <i class="bi bi-cart3"></i>
+        Keranjang
+    </a>
+</li>
+
+<li>
+    <a href="{{ url_for('api_bp.my_purchases') }}"
+       class="{% if request.endpoint == 'api_bp.my_purchases' %}active{% endif %}">
+        <i class="bi bi-clock-history"></i>
+        Pembelian Saya
+    </a>
+</li>
+
+{% endif %}
+
+
+        </ul>
+
+        <!-- PROFILE DAN LOGOUT -->
+        <div class="sidebar-bottom">
+
+            {% if current_user.is_authenticated %}
+
+            <div class="sidebar-profile">
+                <div class="profile-avatar">
+                    {{ current_user.name[:1]|upper }}
+                </div>
+
+                <div class="profile-detail">
+                    <strong>{{ current_user.name }}</strong>
+                    <small>{{ current_user.role }}</small>
+                </div>
+            </div>
+
+            {% endif %}
+
+            <ul class="sidebar-menu">
+                <li>
+                    <a href="{{ url_for('logout') }}">
+                        <i class="bi bi-box-arrow-left"></i>
+                        Logout
+                    </a>
+                </li>
+            </ul>
+
+        </div>
+
+    </aside>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <div class="topbar">
+
+            <div class="topbar-left">
+
+                <button class="mobile-toggle" id="sidebarToggle" type="button">
+                    <i class="bi bi-list"></i>
+                </button>
+
+                <div>
+                    <h5>{% block page_heading %}KOPERASI O{% endblock %}</h5>
+                    <p>{% block page_subheading %}Sistem Manajemen Kasir{% endblock %}</p>
+                </div>
+
+            </div>
+
+            <div class="topbar-date">
+                <i class="bi bi-calendar3 me-2"></i>
+                <span id="currentDate">Memuat tanggal...</span>
+            </div>
+
+        </div>
+
+        <div class="page-content">
+            {% block content %}{% endblock %}
+        </div>
+
+        <div class="footer">
+            &copy; <span id="currentYear"></span> KOPERASI O. All Rights Reserved.
+        </div>
+
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // Tanggal otomatis
+        const today = new Date();
+
+        document.getElementById('currentDate').textContent =
+            today.toLocaleDateString('id-ID', {
+                weekday: 'long',
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric'
+            });
+
+        document.getElementById('currentYear').textContent =
+            today.getFullYear();
+
+        // Mobile sidebar
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('sidebarOverlay');
+        const toggle = document.getElementById('sidebarToggle');
+
+        function closeSidebar() {
+            sidebar.classList.remove('show');
+            overlay.classList.remove('show');
+        }
+
+        toggle.addEventListener('click', function () {
+            sidebar.classList.toggle('show');
+            overlay.classList.toggle('show');
+        });
+
+        overlay.addEventListener('click', closeSidebar);
+
+        // Tutup sidebar setelah menu diklik pada perangkat mobile
+        document.querySelectorAll('.sidebar-menu a').forEach(link => {
+            link.addEventListener('click', function () {
+                if (window.innerWidth <= 768) {
+                    closeSidebar();
+                }
+            });
+        });
+    </script>
+
+    {% block extra_js %}{% endblock %}
+
+</body>
+</html>

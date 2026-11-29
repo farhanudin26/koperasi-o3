@@ -1,0 +1,404 @@
+
+{% extends "base.html" %}
+
+{% block title %}Data Penjualan - KOPERASI O{% endblock %}
+{% block page_heading %}Data Penjualan{% endblock %}
+{% block page_subheading %}Kelola dan pantau seluruh transaksi penjualan{% endblock %}
+
+{% block extra_css %}
+<style>
+    .sales-stat-card {
+        background: #fff;
+        border: 1px solid #edf0f5;
+        border-radius: 16px;
+        padding: 20px;
+        box-shadow: 0 5px 20px rgba(31, 41, 55, .04);
+        height: 100%;
+    }
+
+    .sales-stat-icon {
+        width: 46px;
+        height: 46px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 13px;
+        font-size: 20px;
+    }
+
+    .sales-stat-value {
+        font-size: 25px;
+        font-weight: 800;
+        color: #1e293b;
+        margin: 8px 0 0;
+    }
+
+    .sales-table-card {
+        background: #fff;
+        border: 1px solid #edf0f5;
+        border-radius: 18px;
+        overflow: hidden;
+        box-shadow: 0 5px 20px rgba(31, 41, 55, .04);
+    }
+
+    .sales-table-header {
+        padding: 22px 24px;
+        border-bottom: 1px solid #edf0f5;
+    }
+
+    .sales-search {
+        max-width: 300px;
+        min-height: 43px;
+        border-radius: 10px;
+    }
+
+    .sales-table {
+        margin-bottom: 0;
+        vertical-align: middle;
+    }
+
+    .sales-table thead th {
+        background: #f8fafc;
+        color: #64748b;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: .4px;
+        font-weight: 700;
+        padding: 16px;
+        border-bottom: 1px solid #edf0f5;
+        white-space: nowrap;
+    }
+
+    .sales-table tbody td {
+        padding: 16px;
+        color: #475569;
+        border-color: #f1f5f9;
+    }
+
+    .sales-table tbody tr:hover {
+        background: #fafbff;
+    }
+
+    .customer-avatar {
+        width: 36px;
+        height: 36px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        background: #eef2ff;
+        color: #4f46e5;
+        font-weight: 700;
+        margin-right: 9px;
+    }
+
+    .sale-amount {
+        font-weight: 700;
+        color: #059669;
+        white-space: nowrap;
+    }
+
+    .sale-date-badge {
+        display: inline-block;
+        padding: 6px 10px;
+        border-radius: 8px;
+        background: #f1f5f9;
+        color: #475569;
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .btn-add-sale {
+        min-height: 43px;
+        padding: 9px 17px;
+        border-radius: 10px;
+        font-weight: 600;
+        background: linear-gradient(135deg, #4f46e5, #7c3aed);
+        border: none;
+        color: white;
+    }
+
+    .btn-add-sale:hover {
+        color: white;
+        box-shadow: 0 5px 14px rgba(79, 70, 229, .2);
+    }
+
+    .btn-export {
+        min-height: 43px;
+        padding: 9px 16px;
+        border-radius: 10px;
+        font-weight: 600;
+    }
+
+    .invoice-btn {
+        width: 36px;
+        height: 36px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 9px;
+    }
+
+    .empty-sales {
+        text-align: center;
+        padding: 55px 20px;
+        color: #94a3b8;
+    }
+
+    .empty-sales i {
+        font-size: 45px;
+        margin-bottom: 12px;
+    }
+
+    @media (max-width: 576px) {
+        .sales-table-header {
+            padding: 18px;
+        }
+
+        .sales-search {
+            max-width: 100%;
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+{% set total_revenue = namespace(value=0) %}
+{% for sale in sales %}
+    {% set total_revenue.value = total_revenue.value + (sale.total_price or 0) %}
+{% endfor %}
+
+<!-- Statistik -->
+<div class="row g-3 mb-4">
+
+    <div class="col-md-4">
+        <div class="sales-stat-card">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <small class="text-muted fw-semibold">Total Transaksi</small>
+                    <h3 class="sales-stat-value">{{ sales|length }}</h3>
+                </div>
+                <div class="sales-stat-icon bg-primary-subtle text-primary">
+                    <i class="bi bi-receipt"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="sales-stat-card">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <small class="text-muted fw-semibold">Total Pendapatan</small>
+                    <h3 class="sales-stat-value fs-4">
+                        Rp{{ "{:,.0f}".format(total_revenue.value).replace(",", ".") }}
+                    </h3>
+                </div>
+                <div class="sales-stat-icon bg-success-subtle text-success">
+                    <i class="bi bi-cash-stack"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="sales-stat-card">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <small class="text-muted fw-semibold">Status Data</small>
+                    <h3 class="sales-stat-value fs-5">Tersimpan</h3>
+                </div>
+                <div class="sales-stat-icon bg-info-subtle text-info">
+                    <i class="bi bi-database-check"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Tabel Penjualan -->
+<div class="sales-table-card">
+
+    <div class="sales-table-header">
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+
+            <div>
+                <h5 class="fw-bold mb-1">Riwayat Penjualan</h5>
+                <small class="text-muted">
+                    Daftar transaksi yang telah tercatat di sistem
+                </small>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2">
+
+                {% if current_user.role == 'penjual' %}
+                <a href="{{ url_for('api_bp.add_sale') }}"
+                   class="btn btn-add-sale d-flex align-items-center gap-2">
+                    <i class="bi bi-plus-circle"></i>
+                    Tambah Penjualan
+                </a>
+                {% endif %}
+
+                {% if current_user.role == 'admin' %}
+                <a href="{{ url_for('api_bp.export_sales_excel') }}"
+                   class="btn btn-success btn-export d-flex align-items-center gap-2">
+                    <i class="bi bi-file-earmark-excel"></i>
+                    Export Excel
+                </a>
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        <div class="mt-3">
+            <input type="text"
+                   id="salesSearch"
+                   class="form-control sales-search"
+                   placeholder="Cari pelanggan, kasir, tanggal...">
+        </div>
+
+    </div>
+
+    <div class="table-responsive">
+
+        <table class="table sales-table" id="salesTable">
+
+            <thead>
+                <tr>
+                    <th>No</th>
+                    <th>Nama Pelanggan</th>
+                    <th>Tanggal Penjualan</th>
+                    <th>Total Harga</th>
+                    <th>Kasir</th>
+                    <th class="text-center">Invoice</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for sale in sales %}
+                <tr>
+
+                    <td class="fw-semibold text-muted">
+                        {{ loop.index }}
+                    </td>
+
+                    <td>
+                        <div class="d-flex align-items-center">
+                            <span class="customer-avatar">
+                                {{ (sale.customer.name if sale.customer else 'C')[:1]|upper }}
+                            </span>
+                            <span class="fw-semibold text-dark">
+                                {{ sale.customer.name if sale.customer else 'Customer' }}
+                            </span>
+                        </div>
+                    </td>
+
+                    <td>
+                        <span class="sale-date-badge">
+                            <i class="bi bi-calendar3 me-1"></i>
+                            {{ sale.sale_date.strftime('%d-%m-%Y') if sale.sale_date else '-' }}
+                        </span>
+                    </td>
+
+                    <td>
+                        <span class="sale-amount">
+                            Rp{{ "{:,.0f}".format(sale.total_price or 0).replace(",", ".") }}
+                        </span>
+                    </td>
+
+                    <td>
+                        <span class="fw-semibold">
+                            {{ sale.user.name if sale.user else '-' }}
+                        </span>
+                    </td>
+
+                    <td class="text-center">
+                        <a href="{{ url_for('api_bp.sales_invoice_pdf', sale_id=sale.id) }}"
+                           class="btn btn-outline-danger btn-sm invoice-btn"
+                           target="_blank"
+                           title="Lihat Invoice">
+                            <i class="bi bi-file-earmark-pdf"></i>
+                        </a>
+                    </td>
+
+                </tr>
+
+                {% else %}
+                <tr>
+                    <td colspan="6">
+                        <div class="empty-sales">
+                            <i class="bi bi-receipt"></i>
+                            <h6 class="fw-bold text-dark">Belum Ada Penjualan</h6>
+                            <p class="mb-0">
+                                Data transaksi penjualan akan muncul di sini.
+                            </p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+        <div id="noSearchResult"
+             class="text-center py-4 text-muted"
+             style="display:none;">
+            <i class="bi bi-search me-1"></i>
+            Data penjualan tidak ditemukan.
+        </div>
+
+    </div>
+
+    <div class="px-4 py-3 border-top d-flex justify-content-between align-items-center">
+        <small class="text-muted">
+            Menampilkan <strong id="visibleSales">{{ sales|length }}</strong>
+            dari {{ sales|length }} transaksi
+        </small>
+
+        <small class="text-muted">
+            KOPERASI O &copy; {{ now.year if now is defined else '' }}
+        </small>
+    </div>
+
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const searchInput = document.getElementById('salesSearch');
+    const tableRows = document.querySelectorAll('#salesTable tbody tr');
+    const visibleSales = document.getElementById('visibleSales');
+    const noSearchResult = document.getElementById('noSearchResult');
+
+    searchInput.addEventListener('input', function() {
+        const keyword = this.value.toLowerCase().trim();
+        let visibleCount = 0;
+
+        tableRows.forEach(row => {
+            // Lewati baris pesan kosong
+            if (row.querySelector('.empty-sales')) return;
+
+            const text = row.textContent.toLowerCase();
+            const match = text.includes(keyword);
+
+            row.style.display = match ? '' : 'none';
+
+            if (match) visibleCount++;
+        });
+
+        visibleSales.textContent = visibleCount;
+        noSearchResult.style.display =
+            visibleCount === 0 && tableRows.length > 0 &&
+            !document.querySelector('.empty-sales') ? 'block' : 'none';
+    });
+</script>
+{% endblock %}

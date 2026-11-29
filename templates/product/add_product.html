@@ -1,0 +1,356 @@
+
+{% extends "base.html" %}
+
+{% block title %}Tambah Produk | KOPERASI O{% endblock %}
+
+{% block page_heading %}Tambah Produk{% endblock %}
+{% block page_subheading %}Tambahkan produk baru ke dalam katalog KOPERASI O{% endblock %}
+
+{% block extra_css %}
+<style>
+    .add-product-wrapper {
+        max-width: 760px;
+        margin: 0 auto;
+    }
+
+    .add-product-card {
+        background: #fff;
+        border: 1px solid #e9edf5;
+        border-radius: 18px;
+        padding: 28px;
+        box-shadow: 0 5px 20px rgba(20, 35, 70, .05);
+    }
+
+    .add-product-icon {
+        width: 58px;
+        height: 58px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 16px;
+        background: #eef2ff;
+        color: #4f46e5;
+        font-size: 26px;
+        margin-bottom: 18px;
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: #334155;
+        margin-bottom: 8px;
+    }
+
+    .form-control {
+        padding: 11px 13px;
+        border-radius: 10px;
+        border-color: #dce2ec;
+    }
+
+    .form-control:focus {
+        border-color: #6366f1;
+        box-shadow: 0 0 0 3px rgba(99, 102, 241, .12);
+    }
+
+    .form-section-title {
+        font-size: 14px;
+        font-weight: 700;
+        color: #64748b;
+        text-transform: uppercase;
+        letter-spacing: .5px;
+        margin: 24px 0 16px;
+    }
+
+    .image-preview-wrapper {
+        display: none;
+        margin-top: 15px;
+        padding: 12px;
+        background: #f8fafc;
+        border: 1px dashed #cbd5e1;
+        border-radius: 12px;
+    }
+
+    .image-preview {
+        width: 130px;
+        height: 130px;
+        object-fit: cover;
+        border-radius: 10px;
+        border: 1px solid #e2e8f0;
+    }
+
+    .image-placeholder {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 120px;
+        border: 1px dashed #cbd5e1;
+        background: #f8fafc;
+        border-radius: 12px;
+        color: #94a3b8;
+        text-align: center;
+        padding: 15px;
+    }
+
+    .image-placeholder i {
+        font-size: 30px;
+        margin-bottom: 8px;
+    }
+
+    @media (max-width: 576px) {
+        .add-product-card {
+            padding: 20px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="add-product-wrapper">
+
+    <div class="add-product-card">
+
+        <div class="add-product-icon">
+            <i class="bi bi-box-seam"></i>
+        </div>
+
+        <h5 class="fw-bold mb-1">Tambah Produk Baru</h5>
+
+        <p class="text-muted small mb-4">
+            Lengkapi informasi produk yang ingin ditambahkan.
+        </p>
+
+        <form action="" method="POST" enctype="multipart/form-data" id="addProductForm">
+
+            <!-- Informasi Produk -->
+            <div class="form-section-title">
+                <i class="bi bi-info-circle me-1"></i>
+                Informasi Produk
+            </div>
+
+            <div class="mb-3">
+                <label for="name" class="form-label">
+                    Nama Produk
+                </label>
+
+                <input
+                    type="text"
+                    id="name"
+                    name="name"
+                    class="form-control"
+                    placeholder="Contoh: Kopi Susu"
+                    maxlength="150"
+                    required
+                >
+            </div>
+
+            <div class="row">
+
+                <div class="col-md-6 mb-3">
+                    <label for="price" class="form-label">
+                        Harga Produk (Rupiah)
+                    </label>
+
+                    <div class="input-group">
+                        <span class="input-group-text">Rp</span>
+
+                        <input
+                            type="number"
+                            id="price"
+                            name="price"
+                            class="form-control"
+                            placeholder="15000"
+                            min="0"
+                            step="1"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-text">
+                        Masukkan harga dalam angka tanpa titik atau koma.
+                    </div>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label for="stock" class="form-label">
+                        Jumlah Stok
+                    </label>
+
+                    <div class="input-group">
+                        <input
+                            type="number"
+                            id="stock"
+                            name="stock"
+                            class="form-control"
+                            placeholder="100"
+                            min="0"
+                            step="1"
+                            required
+                        >
+
+                        <span class="input-group-text">Unit</span>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Gambar Produk -->
+            <div class="form-section-title">
+                <i class="bi bi-image me-1"></i>
+                Gambar Produk
+            </div>
+
+            <div class="mb-3">
+
+                <label for="image" class="form-label">
+                    Upload Gambar
+                </label>
+
+                <input
+                    type="file"
+                    id="image"
+                    name="image"
+                    class="form-control"
+                    accept="image/png,image/jpeg,image/jpg,image/webp"
+                >
+
+                <div class="form-text">
+                    Format yang didukung: JPG, JPEG, PNG, dan WEBP.
+                </div>
+
+            </div>
+
+            <!-- Preview -->
+            <div class="image-placeholder" id="imagePlaceholder">
+                <i class="bi bi-cloud-arrow-up"></i>
+                <span>Preview gambar produk akan muncul di sini</span>
+            </div>
+
+            <div class="image-preview-wrapper" id="previewWrapper">
+                <div class="d-flex align-items-center gap-3 flex-wrap">
+
+                    <img
+                        src=""
+                        alt="Preview produk"
+                        id="imagePreview"
+                        class="image-preview"
+                    >
+
+                    <div>
+                        <div class="fw-semibold text-dark" id="fileName">
+                            Gambar Produk
+                        </div>
+
+                        <small class="text-muted" id="fileSize"></small>
+
+                        <div class="mt-2">
+                            <button
+                                type="button"
+                                class="btn btn-sm btn-outline-danger"
+                                id="removeImage"
+                            >
+                                <i class="bi bi-trash me-1"></i>
+                                Hapus Gambar
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Tombol -->
+            <div class="d-flex gap-2 flex-wrap mt-4">
+
+                <button type="submit" class="btn btn-primary px-4" id="submitButton">
+                    <i class="bi bi-plus-circle me-1"></i>
+                    Tambah Produk
+                </button>
+
+                <a href="{{ url_for('api_bp.products') }}"
+                   class="btn btn-light border px-4">
+                    <i class="bi bi-arrow-left me-1"></i>
+                    Kembali
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const imageInput = document.getElementById('image');
+    const imagePreview = document.getElementById('imagePreview');
+    const previewWrapper = document.getElementById('previewWrapper');
+    const imagePlaceholder = document.getElementById('imagePlaceholder');
+    const fileName = document.getElementById('fileName');
+    const fileSize = document.getElementById('fileSize');
+    const removeImage = document.getElementById('removeImage');
+
+    const allowedTypes = [
+        'image/jpeg',
+        'image/png',
+        'image/webp'
+    ];
+
+    imageInput.addEventListener('change', function () {
+
+        const file = this.files[0];
+
+        if (!file) {
+            return;
+        }
+
+        if (!allowedTypes.includes(file.type)) {
+            alert('Format gambar tidak didukung. Gunakan JPG, PNG, atau WEBP.');
+            this.value = '';
+            return;
+        }
+
+        // Batas ukuran 2 MB
+        if (file.size > 2 * 1024 * 1024) {
+            alert('Ukuran gambar maksimal 2 MB.');
+            this.value = '';
+            return;
+        }
+
+        const reader = new FileReader();
+
+        reader.onload = function (event) {
+            imagePreview.src = event.target.result;
+
+            fileName.textContent = file.name;
+            fileSize.textContent =
+                (file.size / 1024).toFixed(1) + ' KB';
+
+            previewWrapper.style.display = 'block';
+            imagePlaceholder.style.display = 'none';
+        };
+
+        reader.readAsDataURL(file);
+    });
+
+    // Hapus gambar yang dipilih
+    removeImage.addEventListener('click', function () {
+        imageInput.value = '';
+        imagePreview.src = '';
+
+        previewWrapper.style.display = 'none';
+        imagePlaceholder.style.display = 'flex';
+    });
+
+    // Cegah submit ganda
+    document.getElementById('addProductForm').addEventListener('submit', function () {
+        const button = document.getElementById('submitButton');
+
+        button.disabled = true;
+        button.innerHTML =
+            '<span class="spinner-border spinner-border-sm me-1"></span> Menyimpan...';
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,213 @@
+
+{% extends "base.html" %}
+
+{% block title %}Update Stok Produk - KOPERASI O{% endblock %}
+{% block page_heading %}Update Stok Produk{% endblock %}
+{% block page_subheading %}Perbarui jumlah persediaan produk{% endblock %}
+
+{% block extra_css %}
+<style>
+    .stock-wrapper {
+        max-width: 650px;
+        margin: 0 auto;
+    }
+
+    .stock-card {
+        background: #fff;
+        border: 1px solid #edf0f5;
+        border-radius: 20px;
+        box-shadow: 0 8px 30px rgba(31, 41, 55, .06);
+        overflow: hidden;
+    }
+
+    .stock-card-header {
+        padding: 25px 30px;
+        background: linear-gradient(135deg, #eef2ff, #f5f3ff);
+        border-bottom: 1px solid #edf0f5;
+    }
+
+    .stock-icon {
+        width: 52px;
+        height: 52px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 15px;
+        background: #4f46e5;
+        color: white;
+        font-size: 23px;
+    }
+
+    .stock-card-body {
+        padding: 30px;
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: #374151;
+        margin-bottom: 9px;
+    }
+
+    .form-control {
+        min-height: 48px;
+        border-radius: 11px;
+        border: 1px solid #dfe3eb;
+        padding: 10px 14px;
+    }
+
+    .form-control:focus {
+        border-color: #6366f1;
+        box-shadow: 0 0 0 3px rgba(99, 102, 241, .12);
+    }
+
+    .product-field {
+        background: #f8fafc;
+        color: #64748b;
+    }
+
+    .stock-info {
+        background: #f8fafc;
+        border: 1px solid #e9edf5;
+        border-radius: 12px;
+        padding: 15px;
+        margin-bottom: 25px;
+    }
+
+    .btn-update {
+        background: linear-gradient(135deg, #4f46e5, #7c3aed);
+        border: none;
+        color: white;
+        min-height: 48px;
+        border-radius: 11px;
+        font-weight: 600;
+        transition: .2s;
+    }
+
+    .btn-update:hover {
+        color: white;
+        transform: translateY(-1px);
+        box-shadow: 0 6px 15px rgba(79, 70, 229, .2);
+    }
+
+    .btn-cancel {
+        min-height: 48px;
+        border-radius: 11px;
+        font-weight: 600;
+    }
+
+    @media (max-width: 576px) {
+        .stock-card-header,
+        .stock-card-body {
+            padding: 20px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="stock-wrapper">
+
+    <div class="stock-card">
+
+        <div class="stock-card-header">
+            <div class="d-flex align-items-center gap-3">
+                <div class="stock-icon">
+                    <i class="bi bi-box-seam"></i>
+                </div>
+                <div>
+                    <h5 class="fw-bold mb-1">Update Stok Produk</h5>
+                    <p class="text-muted mb-0 small">
+                        Ubah jumlah stok produk yang tersedia
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="stock-card-body">
+
+            <div class="stock-info">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <small class="text-muted d-block mb-1">
+                            Stok saat ini
+                        </small>
+                        <h3 class="fw-bold mb-0 text-primary">
+                            {{ product.stock }}
+                        </h3>
+                    </div>
+                    <i class="bi bi-boxes text-primary fs-1"></i>
+                </div>
+            </div>
+
+            <form method="POST"
+                  action="{{ url_for('api_bp.update_product_stock', id=product.id) }}"
+                  id="stockForm">
+
+                <div class="mb-4">
+                    <label class="form-label">Nama Produk</label>
+                    <input type="text"
+                           class="form-control product-field"
+                           value="{{ product.name }}"
+                           readonly>
+                </div>
+
+                <div class="mb-4">
+                    <label for="stock" class="form-label">
+                        Stok Baru
+                    </label>
+
+                    <input type="number"
+                           id="stock"
+                           name="stock"
+                           class="form-control"
+                           value="{{ product.stock }}"
+                           min="0"
+                           step="1"
+                           required>
+
+                    <small class="text-muted mt-2 d-block">
+                        Masukkan jumlah stok terbaru. Stok tidak boleh negatif.
+                    </small>
+                </div>
+
+                <div class="d-flex flex-column flex-sm-row gap-2">
+                    <a href="{{ url_for('api_bp.products') }}"
+                       class="btn btn-light border btn-cancel flex-fill d-flex align-items-center justify-content-center gap-2">
+                        <i class="bi bi-arrow-left"></i>
+                        Batal
+                    </a>
+
+                    <button type="submit"
+                            class="btn btn-update flex-fill d-flex align-items-center justify-content-center gap-2"
+                            id="submitButton">
+                        <i class="bi bi-check-circle"></i>
+                        Update Stok
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.getElementById('stockForm').addEventListener('submit', function (e) {
+        const stockInput = document.getElementById('stock');
+        const stock = Number(stockInput.value);
+
+        if (!Number.isInteger(stock) || stock < 0) {
+            e.preventDefault();
+            alert('Stok harus berupa bilangan bulat dan tidak boleh negatif.');
+            stockInput.focus();
+            return;
+        }
+
+        const button = document.getElementById('submitButton');
+        button.disabled = true;
+        button.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Menyimpan...';
+    });
+</script>
+{% endblock %}

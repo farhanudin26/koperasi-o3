@@ -1,0 +1,274 @@
+
+{% extends "base.html" %}
+
+{% block title %}Tambah User | KOPERASI O{% endblock %}
+
+{% block page_heading %}Tambah Pengguna{% endblock %}
+{% block page_subheading %}Buat akun baru untuk pengguna KOPERASI O{% endblock %}
+
+{% block extra_css %}
+<style>
+    .add-user-wrapper {
+        max-width: 720px;
+        margin: 0 auto;
+    }
+
+    .add-user-card {
+        background: #fff;
+        border: 1px solid #e9edf5;
+        border-radius: 18px;
+        padding: 28px;
+        box-shadow: 0 5px 20px rgba(20, 35, 70, .05);
+    }
+
+    .add-user-icon {
+        width: 58px;
+        height: 58px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 16px;
+        background: #ecfdf5;
+        color: #059669;
+        font-size: 26px;
+        margin-bottom: 18px;
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: #334155;
+        margin-bottom: 8px;
+    }
+
+    .form-control,
+    .form-select {
+        padding: 11px 13px;
+        border-radius: 10px;
+        border-color: #dce2ec;
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+        border-color: #6366f1;
+        box-shadow: 0 0 0 3px rgba(99, 102, 241, .12);
+    }
+
+    .form-section-title {
+        font-size: 14px;
+        font-weight: 700;
+        color: #64748b;
+        text-transform: uppercase;
+        letter-spacing: .5px;
+        margin: 24px 0 16px;
+    }
+
+    .role-info {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 13px;
+        margin-top: 12px;
+        color: #64748b;
+        font-size: 13px;
+    }
+
+    .role-info i {
+        color: #6366f1;
+        font-size: 17px;
+    }
+
+    @media (max-width: 576px) {
+        .add-user-card {
+            padding: 20px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="add-user-wrapper">
+
+    <div class="add-user-card">
+
+        <div class="add-user-icon">
+            <i class="bi bi-person-plus"></i>
+        </div>
+
+        <h5 class="fw-bold mb-1">Buat Akun Baru</h5>
+
+        <p class="text-muted small mb-4">
+            Lengkapi informasi berikut untuk mendaftarkan pengguna baru.
+        </p>
+
+        <form action="" method="POST">
+
+            <!-- Informasi Akun -->
+            <div class="form-section-title">
+                <i class="bi bi-person me-1"></i>
+                Informasi Akun
+            </div>
+
+            <div class="mb-3">
+                <label for="name" class="form-label">
+                    Nama Pengguna
+                </label>
+
+                <input
+                    type="text"
+                    id="name"
+                    name="name"
+                    class="form-control"
+                    placeholder="Masukkan nama pengguna"
+                    autocomplete="name"
+                    required
+                >
+            </div>
+
+            <div class="mb-3">
+                <label for="password" class="form-label">
+                    Password
+                </label>
+
+                <div class="input-group">
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        class="form-control"
+                        placeholder="Masukkan password"
+                        minlength="6"
+                        autocomplete="new-password"
+                        required
+                    >
+
+                    <button
+                        class="btn btn-outline-secondary"
+                        type="button"
+                        id="togglePassword"
+                        aria-label="Tampilkan password"
+                    >
+                        <i class="bi bi-eye" id="passwordIcon"></i>
+                    </button>
+                </div>
+
+                <div class="form-text">
+                    Gunakan password minimal 6 karakter.
+                </div>
+            </div>
+
+            <!-- Hak Akses -->
+            <div class="form-section-title">
+                <i class="bi bi-shield-lock me-1"></i>
+                Hak Akses Pengguna
+            </div>
+
+            <div class="mb-4">
+
+                <label for="role" class="form-label">
+                    Role Pengguna
+                </label>
+
+                <select
+                    id="role"
+                    name="role"
+                    class="form-select"
+                    required
+                >
+                    <option value="admin">Admin</option>
+                    <option value="penjual" selected>Penjual</option>
+                    <option value="pembeli">Pembeli</option>
+                </select>
+
+                <div class="role-info">
+                    <i class="bi bi-info-circle"></i>
+
+                    <div>
+                        <strong id="roleTitle">Penjual</strong>
+                        <div id="roleDescription">
+                            Mengelola produk dan melakukan transaksi penjualan.
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Tombol -->
+            <div class="d-flex gap-2 flex-wrap">
+
+                <button type="submit" class="btn btn-success px-4">
+                    <i class="bi bi-check-circle me-1"></i>
+                    Simpan User
+                </button>
+
+                <a href="{{ url_for('api_bp.users') }}"
+                   class="btn btn-light border px-4">
+                    <i class="bi bi-arrow-left me-1"></i>
+                    Kembali
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Tampilkan atau sembunyikan password
+    const passwordInput = document.getElementById('password');
+    const togglePassword = document.getElementById('togglePassword');
+    const passwordIcon = document.getElementById('passwordIcon');
+
+    togglePassword.addEventListener('click', function () {
+        const isPassword = passwordInput.type === 'password';
+
+        passwordInput.type = isPassword ? 'text' : 'password';
+
+        passwordIcon.classList.toggle('bi-eye', !isPassword);
+        passwordIcon.classList.toggle('bi-eye-slash', isPassword);
+
+        this.setAttribute(
+            'aria-label',
+            isPassword ? 'Sembunyikan password' : 'Tampilkan password'
+        );
+    });
+
+    // Informasi berdasarkan role yang dipilih
+    const roleSelect = document.getElementById('role');
+    const roleTitle = document.getElementById('roleTitle');
+    const roleDescription = document.getElementById('roleDescription');
+
+    const roleDescriptions = {
+        admin: 'Mengelola seluruh data pengguna, produk, dan transaksi dalam sistem.',
+        penjual: 'Mengelola produk dan melakukan transaksi penjualan.',
+        pembeli: 'Melihat katalog produk, melakukan pembelian, dan melihat riwayat transaksi.'
+    };
+
+    roleSelect.addEventListener('change', function () {
+        roleTitle.textContent =
+            this.options[this.selectedIndex].text;
+
+        roleDescription.textContent =
+            roleDescriptions[this.value] || '';
+    });
+
+    // Cegah submit ganda
+    const form = document.querySelector('form');
+
+    form.addEventListener('submit', function () {
+        const button = form.querySelector('button[type="submit"]');
+
+        button.disabled = true;
+        button.innerHTML =
+            '<span class="spinner-border spinner-border-sm me-1"></span> Menyimpan...';
+    });
+</script>
+{% endblock %}

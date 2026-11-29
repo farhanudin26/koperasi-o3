@@ -1,0 +1,531 @@
+{% extends "base.html" %}
+
+{% block title %}Invoice #{{ sale.id }} - KOPERASI O{% endblock %}
+{% block page_heading %}Invoice Penjualan{% endblock %}
+{% block page_subheading %}Detail bukti transaksi penjualan{% endblock %}
+
+{% block extra_css %}
+<style>
+    .invoice-wrapper {
+        max-width: 950px;
+        margin: 0 auto;
+    }
+
+    .invoice-card {
+        background: #fff;
+        border: 1px solid #e9edf5;
+        border-radius: 18px;
+        overflow: hidden;
+        box-shadow: 0 8px 30px rgba(31, 41, 55, .05);
+    }
+
+    .invoice-header {
+        padding: 30px;
+        background: linear-gradient(135deg, #eef2ff, #f5f3ff);
+        border-bottom: 1px solid #e9edf5;
+    }
+
+    .invoice-logo {
+        width: 52px;
+        height: 52px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 15px;
+        background: #4f46e5;
+        color: #fff;
+        font-size: 24px;
+    }
+
+    .invoice-body {
+        padding: 30px;
+    }
+
+    .invoice-label {
+        font-size: 12px;
+        color: #64748b;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .5px;
+        margin-bottom: 7px;
+    }
+
+    .invoice-info-box {
+        padding: 18px;
+        background: #f8fafc;
+        border: 1px solid #edf0f5;
+        border-radius: 13px;
+        height: 100%;
+    }
+
+    .invoice-info-box p {
+        margin-bottom: 7px;
+        color: #475569;
+        font-size: 14px;
+    }
+
+    .invoice-info-box p:last-child {
+        margin-bottom: 0;
+    }
+
+    .invoice-number {
+        font-size: 22px;
+        font-weight: 800;
+        color: #4f46e5;
+    }
+
+    .invoice-table {
+        vertical-align: middle;
+    }
+
+    .invoice-table thead th {
+        background: #f8fafc;
+        color: #64748b;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: .4px;
+        padding: 15px;
+        border-bottom: 1px solid #e9edf5;
+        white-space: nowrap;
+    }
+
+    .invoice-table tbody td {
+        padding: 15px;
+        border-color: #edf0f5;
+        color: #475569;
+    }
+
+    .invoice-table tfoot td {
+        padding: 15px;
+        font-weight: 700;
+    }
+
+    .payment-info {
+        background: #f8fafc;
+        border: 1px solid #edf0f5;
+        border-radius: 14px;
+        padding: 20px;
+        height: 100%;
+    }
+
+    .payment-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 13px;
+        font-size: 14px;
+    }
+
+    .payment-row:last-child {
+        margin-bottom: 0;
+    }
+
+    .payment-row span:first-child {
+        color: #64748b;
+    }
+
+    .payment-row strong {
+        color: #1e293b;
+        text-align: right;
+    }
+
+    .grand-total {
+        background: linear-gradient(135deg, #312e81, #4f46e5);
+        color: white;
+        border-radius: 14px;
+        padding: 22px;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+
+    .grand-total-label {
+        font-size: 13px;
+        opacity: .8;
+        font-weight: 600;
+    }
+
+    .grand-total-value {
+        font-size: 27px;
+        font-weight: 800;
+        margin: 7px 0 0;
+        white-space: nowrap;
+    }
+
+    .invoice-footer {
+        padding: 20px 30px;
+        border-top: 1px dashed #dbe1ea;
+        text-align: center;
+        color: #94a3b8;
+        font-size: 13px;
+    }
+
+    .btn-invoice {
+        min-height: 45px;
+        border-radius: 10px;
+        font-weight: 600;
+        padding: 10px 18px;
+    }
+
+    @media print {
+        @page {
+            size: A4;
+            margin: 12mm;
+        }
+
+        body {
+            background: #fff !important;
+        }
+
+        /* Sembunyikan navigasi dari base.html */
+        .sidebar,
+        .sidebar-overlay,
+        .topbar,
+        .navbar,
+        .no-print,
+        footer {
+            display: none !important;
+        }
+
+        .main-content,
+        .content,
+        .dashboard-container {
+            margin: 0 !important;
+            padding: 0 !important;
+            width: 100% !important;
+        }
+
+        .invoice-wrapper {
+            max-width: 100%;
+        }
+
+        .invoice-card {
+            border: 1px solid #ddd;
+            border-radius: 0;
+            box-shadow: none;
+        }
+
+        .invoice-header {
+            background: #eef2ff !important;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
+        .grand-total {
+            background: #312e81 !important;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
+        .invoice-table thead th,
+        .invoice-info-box,
+        .payment-info {
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
+        .invoice-footer {
+            margin-top: 15px;
+        }
+    }
+
+    @media (max-width: 576px) {
+
+        .invoice-header,
+        .invoice-body {
+            padding: 20px;
+        }
+
+        .invoice-number {
+            font-size: 18px;
+        }
+
+        .grand-total-value {
+            font-size: 22px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+{% set point_used = sale.point or 0 %}
+{% set final_total = (sale.total_price or 0) - point_used %}
+
+<div class="invoice-wrapper">
+
+    <div class="invoice-card">
+
+        <!-- Header -->
+        <div class="invoice-header">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+
+                <div class="d-flex align-items-center gap-3">
+                    <div class="invoice-logo">
+                        <i class="bi bi-receipt"></i>
+                    </div>
+
+                    <div>
+                        <h4 class="fw-bold mb-1">KOPERASI O</h4>
+                        <p class="text-muted mb-0 small">
+                            Bukti Transaksi Penjualan
+                        </p>
+                    </div>
+                </div>
+
+                <div class="text-sm-end">
+                    <div class="invoice-label">Nomor Invoice</div>
+                    <div class="invoice-number">#{{ sale.id }}</div>
+                    <small class="text-muted">
+                        {{ sale.sale_date.strftime('%d %B %Y') if sale.sale_date else '-' }}
+                    </small>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="invoice-body">
+
+            <!-- Informasi Pelanggan -->
+            <div class="row g-3 mb-4">
+
+                <div class="col-md-6">
+                    <div class="invoice-info-box">
+
+                        <div class="invoice-label">
+                            <i class="bi bi-person-circle me-1"></i>
+                            Informasi Pelanggan
+                        </div>
+
+                        {% if customer %}
+                        <h6 class="fw-bold mb-3">
+                            {{ customer.name or 'Customer' }}
+                        </h6>
+
+                        <p>
+                            <strong>No. HP:</strong>
+                            {{ customer.no_hp or '-' }}
+                        </p>
+
+                        <p>
+                            <strong>Member Sejak:</strong>
+                            {{ customer.created_at.strftime('%d %B %Y') if customer.created_at else '-' }}
+                        </p>
+
+                        <p>
+                            <strong>Poin Saat Ini:</strong>
+                            {{ customer.point or 0 }}
+                        </p>
+                        {% else %}
+                        <h6 class="fw-bold mb-0">Non Member</h6>
+                        <p class="mt-2">Pelanggan umum</p>
+                        {% endif %}
+
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="invoice-info-box">
+
+                        <div class="invoice-label">
+                            <i class="bi bi-receipt-cutoff me-1"></i>
+                            Informasi Transaksi
+                        </div>
+
+                        <h6 class="fw-bold mb-3">
+                            Invoice #{{ sale.id }}
+                        </h6>
+
+                        <p>
+                            <strong>Tanggal:</strong>
+                            {{ sale.sale_date.strftime('%d %B %Y') if sale.sale_date else '-' }}
+                        </p>
+
+                        <p>
+                            <strong>Kasir:</strong>
+                            {{ sale.user.name if sale.user and sale.user.name else '-' }}
+                        </p>
+
+                        <p>
+                            <strong>Status:</strong>
+                            <span class="badge bg-success-subtle text-success">
+                                Selesai
+                            </span>
+                        </p>
+
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Detail Produk -->
+            <div class="mb-4">
+                <h6 class="fw-bold mb-3">
+                    <i class="bi bi-box-seam text-primary me-2"></i>
+                    Detail Produk
+                </h6>
+
+                <div class="table-responsive">
+                    <table class="table invoice-table table-bordered">
+
+                        <thead>
+                            <tr>
+                                <th style="width: 45%;">Produk</th>
+                                <th class="text-end">Harga</th>
+                                <th class="text-center">Jumlah</th>
+                                <th class="text-end">Subtotal</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for d in details %}
+                            <tr>
+                                <td class="fw-semibold text-dark">
+                                    {{ d.product.name if d.product else 'Produk tidak tersedia' }}
+                                </td>
+
+                                <td class="text-end text-nowrap">
+                                    Rp{{ "{:,.0f}".format(d.product.price if d.product else 0).replace(",", ".") }}
+                                </td>
+
+                                <td class="text-center">
+                                    {{ d.amount }}
+                                </td>
+
+                                <td class="text-end fw-semibold text-nowrap">
+                                    Rp{{ "{:,.0f}".format(d.subtotal or 0).replace(",", ".") }}
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="4" class="text-center text-muted py-4">
+                                    Tidak ada detail produk.
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+
+                    </table>
+                </div>
+            </div>
+
+            <!-- Pembayaran -->
+            <div class="row g-3">
+
+                <div class="col-md-7">
+                    <div class="payment-info">
+
+                        <h6 class="fw-bold mb-3">
+                            <i class="bi bi-wallet2 text-primary me-2"></i>
+                            Informasi Pembayaran
+                        </h6>
+
+                        <div class="payment-row">
+                            <span>Total Harga</span>
+                            <strong>
+                                Rp{{ "{:,.0f}".format(sale.total_price or 0).replace(",", ".") }}
+                            </strong>
+                        </div>
+
+                        <div class="payment-row">
+                            <span>Poin Digunakan</span>
+                            <strong class="text-danger">
+                                {{ point_used }} Poin
+                            </strong>
+                        </div>
+
+                        <hr>
+
+                        <div class="payment-row">
+                            <span>Total Dibayar</span>
+                            <strong>
+                                Rp{{ "{:,.0f}".format(sale.total_pay or 0).replace(",", ".") }}
+                            </strong>
+                        </div>
+
+                        <div class="payment-row">
+                            <span>Kembalian</span>
+                            <strong class="text-success">
+                                Rp{{ "{:,.0f}".format(sale.total_return or 0).replace(",", ".") }}
+                            </strong>
+                        </div>
+
+                        <div class="payment-row">
+                            <span>Kasir</span>
+                            <strong>
+                                {{ sale.user.name if sale.user and sale.user.name else '-' }}
+                            </strong>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="col-md-5">
+                    <div class="grand-total">
+
+                        <div class="grand-total-label">
+                            TOTAL PEMBAYARAN
+                        </div>
+
+                        {% if point_used > 0 %}
+                        <div class="text-white-50 text-decoration-line-through small mt-2">
+                            Rp{{ "{:,.0f}".format(sale.total_price or 0).replace(",", ".") }}
+                        </div>
+                        {% endif %}
+
+                        <h2 class="grand-total-value">
+                            Rp{{ "{:,.0f}".format(final_total).replace(",", ".") }}
+                        </h2>
+
+                        <small class="mt-2 opacity-75">
+                            {% if point_used > 0 %}
+                            Sudah dikurangi {{ point_used }} poin
+                            {% else %}
+                            Tanpa penggunaan poin
+                            {% endif %}
+                        </small>
+
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Footer Invoice -->
+        <div class="invoice-footer">
+            <i class="bi bi-heart-fill text-danger me-1"></i>
+            Terima kasih telah berbelanja. Simpan invoice ini sebagai bukti transaksi.
+        </div>
+
+    </div>
+
+    <!-- Tombol Aksi -->
+    <div class="d-flex flex-wrap justify-content-between gap-2 mt-4 mb-4 no-print">
+
+        <div class="d-flex flex-wrap gap-2">
+
+            <button type="button" onclick="window.print()" class="btn btn-outline-primary btn-invoice">
+                <i class="bi bi-printer me-1"></i>
+                Cetak Invoice
+            </button>
+
+            <a href="{{ url_for('api_bp.sales_invoice_pdf', sale_id=sale.id) }}" class="btn btn-danger btn-invoice">
+                <i class="bi bi-file-earmark-pdf me-1"></i>
+                Unduh PDF
+            </a>
+
+            <!-- Selesai: kembali ke cart -->
+            <a href="{{ url_for('api_bp.buyer_cart') if current_user.role == 'pembeli' else url_for('api_bp.sales') }}"
+                class="btn btn-success btn-invoice">
+                <i class="bi bi-check-circle me-1"></i>
+                Selesai
+            </a>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

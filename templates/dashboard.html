@@ -1,0 +1,1207 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | KOPERASI O</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
+
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-dark: #3730a3;
+            --secondary: #2563eb;
+            --background: #f5f6fc;
+            --text: #202945;
+            --muted: #9299aa;
+            --sidebar-width: 255px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Poppins', sans-serif;
+            background: var(--background);
+            color: var(--text);
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            width: var(--sidebar-width);
+            padding: 28px 18px;
+            background: linear-gradient(160deg, #252c67, #3730a3 55%, #4f46e5);
+            color: white;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            transition: .3s;
+        }
+
+        .sidebar-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0 12px 35px;
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .sidebar-brand .brand-icon {
+            width: 43px;
+            height: 43px;
+            border-radius: 13px;
+            background: rgba(255,255,255,.16);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+        }
+
+        .menu-label {
+            padding: 0 13px;
+            margin: 8px 0 13px;
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            color: rgba(255,255,255,.5);
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .sidebar-menu li {
+            margin-bottom: 7px;
+        }
+
+        .sidebar-menu a {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 13px 15px;
+            color: rgba(255,255,255,.75);
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 500;
+            border-radius: 11px;
+            transition: .25s;
+        }
+
+        .sidebar-menu a i {
+            font-size: 17px;
+            width: 21px;
+            text-align: center;
+        }
+
+        .sidebar-menu a:hover,
+        .sidebar-menu a.active {
+            background: rgba(255,255,255,.17);
+            color: white;
+            transform: translateX(3px);
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+        }
+
+        .sidebar-profile {
+            padding: 15px 12px;
+            margin-bottom: 15px;
+            border-radius: 13px;
+            background: rgba(255,255,255,.10);
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            overflow: hidden;
+        }
+
+        .profile-avatar {
+            width: 37px;
+            height: 37px;
+            min-width: 37px;
+            border-radius: 50%;
+            background: white;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+        }
+
+        .profile-detail {
+            min-width: 0;
+        }
+
+        .profile-detail strong {
+            display: block;
+            font-size: 11px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .profile-detail small {
+            font-size: 9px;
+            color: rgba(255,255,255,.65);
+            text-transform: capitalize;
+        }
+
+        /* MAIN CONTENT */
+
+        .main-content {
+            margin-left: var(--sidebar-width);
+            padding: 32px 38px;
+            min-height: 100vh;
+            transition: .3s;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 35px;
+            gap: 15px;
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .topbar h5 {
+            font-size: 17px;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .topbar p {
+            margin: 4px 0 0;
+            font-size: 11px;
+            color: var(--muted);
+        }
+
+        .topbar-date {
+            background: white;
+            padding: 11px 16px;
+            border-radius: 11px;
+            color: #626b80;
+            font-size: 11px;
+            box-shadow: 0 3px 15px rgba(30,40,80,.04);
+        }
+
+        .mobile-toggle {
+            display: none;
+            width: 40px;
+            height: 40px;
+            border: none;
+            border-radius: 10px;
+            background: white;
+            color: var(--primary);
+            font-size: 20px;
+        }
+
+        /* WELCOME */
+
+        .welcome-banner {
+            position: relative;
+            overflow: hidden;
+            padding: 30px 34px;
+            border-radius: 19px;
+            color: white;
+            background: linear-gradient(110deg, #4f46e5, #2563eb);
+            margin-bottom: 28px;
+            box-shadow: 0 10px 25px rgba(79,70,229,.15);
+        }
+
+        .welcome-banner::after {
+            content: "";
+            position: absolute;
+            width: 230px;
+            height: 230px;
+            border-radius: 50%;
+            background: rgba(255,255,255,.09);
+            right: 50px;
+            top: -120px;
+        }
+
+        .welcome-banner h2 {
+            position: relative;
+            z-index: 1;
+            font-size: 23px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .welcome-banner p {
+            position: relative;
+            z-index: 1;
+            font-size: 11px;
+            color: rgba(255,255,255,.8);
+            margin: 0;
+            line-height: 1.8;
+        }
+
+        .welcome-tag {
+            position: relative;
+            z-index: 1;
+            display: inline-block;
+            padding: 6px 12px;
+            margin-bottom: 13px;
+            border-radius: 30px;
+            background: rgba(255,255,255,.15);
+            font-size: 9px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        /* SECTION */
+
+        .section-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 30px 0 17px;
+        }
+
+        .section-heading h5 {
+            font-size: 14px;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .section-heading span {
+            font-size: 10px;
+            color: var(--muted);
+        }
+
+        /* STAT CARDS */
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 22px;
+            border-radius: 15px;
+            box-shadow: 0 4px 18px rgba(30,40,80,.045);
+            transition: .25s;
+            min-width: 0;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 9px 25px rgba(30,40,80,.09);
+        }
+
+        .stat-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+        }
+
+        .stat-icon {
+            width: 43px;
+            height: 43px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 13px;
+            font-size: 20px;
+        }
+
+        .icon-purple {
+            background: #eeedff;
+            color: #6257e8;
+        }
+
+        .icon-blue {
+            background: #e8f3ff;
+            color: #2785e8;
+        }
+
+        .icon-green {
+            background: #e8f9f0;
+            color: #20a66a;
+        }
+
+        .icon-orange {
+            background: #fff3e7;
+            color: #f39b35;
+        }
+
+        .icon-pink {
+            background: #fff0f5;
+            color: #e85d91;
+        }
+
+        .icon-cyan {
+            background: #e6faff;
+            color: #13a3c7;
+        }
+
+        .stat-card small {
+            font-size: 10px;
+            color: var(--muted);
+        }
+
+        .stat-card h3 {
+            font-size: 23px;
+            font-weight: 700;
+            margin: 0;
+            color: #252d49;
+        }
+
+        /* CHARTS */
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .chart-card {
+            background: white;
+            border-radius: 16px;
+            padding: 23px;
+            box-shadow: 0 4px 18px rgba(30,40,80,.045);
+            min-width: 0;
+        }
+
+        .chart-title {
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .chart-subtitle {
+            color: var(--muted);
+            font-size: 10px;
+            margin-bottom: 20px;
+        }
+
+        .chart-area {
+            position: relative;
+            height: 280px;
+        }
+
+        /* QUICK LINKS */
+
+        .quick-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .quick-card {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 20px;
+            background: white;
+            border-radius: 15px;
+            text-decoration: none;
+            color: var(--text);
+            box-shadow: 0 4px 18px rgba(30,40,80,.045);
+            transition: .25s;
+        }
+
+        .quick-card:hover {
+            transform: translateY(-4px);
+            color: var(--primary);
+            box-shadow: 0 9px 25px rgba(30,40,80,.09);
+        }
+
+        .quick-icon {
+            width: 44px;
+            height: 44px;
+            min-width: 44px;
+            border-radius: 13px;
+            background: #eeedff;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 19px;
+        }
+
+        .quick-card strong {
+            display: block;
+            font-size: 11px;
+            margin-bottom: 4px;
+        }
+
+        .quick-card small {
+            font-size: 9px;
+            color: var(--muted);
+        }
+
+        .loading-text {
+            font-size: 10px;
+            color: var(--muted);
+        }
+
+        .footer {
+            margin-top: 40px;
+            padding: 20px 0 5px;
+            border-top: 1px solid #e9ebf3;
+            text-align: center;
+            font-size: 10px;
+            color: #a0a7b8;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 1100px) {
+            .main-content {
+                padding: 28px 25px;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.show {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 22px 17px;
+            }
+
+            .mobile-toggle {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            .topbar {
+                margin-bottom: 25px;
+            }
+
+            .topbar-date {
+                display: none;
+            }
+
+            .welcome-banner {
+                padding: 25px;
+            }
+
+            .welcome-banner h2 {
+                font-size: 19px;
+            }
+
+            .stats-grid,
+            .quick-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 12px;
+            }
+
+            .stat-card {
+                padding: 17px;
+            }
+
+            .stat-card h3 {
+                font-size: 20px;
+            }
+
+            .chart-card {
+                padding: 17px;
+            }
+
+            .chart-area {
+                height: 250px;
+            }
+        }
+
+        @media (max-width: 420px) {
+            .stats-grid,
+            .quick-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .welcome-banner h2 {
+                font-size: 17px;
+            }
+        }
+
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(10,15,40,.4);
+            z-index: 999;
+        }
+
+        .sidebar-overlay.show {
+            display: block;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+
+        <div class="sidebar-brand">
+            <div class="brand-icon">
+                <i class="bi bi-shop"></i>
+            </div>
+            <span>KOPERASI O<sup>3</sup></span>
+        </div>
+
+        <div class="menu-label">MENU UTAMA</div>
+
+        <ul class="sidebar-menu">
+
+            <li>
+                <a href="{{ url_for('dashboard') }}" class="active">
+                    <i class="bi bi-grid-1x2-fill"></i>
+                    Dashboard
+                </a>
+            </li>
+
+            {% if current_user.role in ['admin', 'penjual'] %}
+            <li>
+                <a href="{{ url_for('api_bp.products') }}">
+                    <i class="bi bi-box-seam"></i>
+                    Products
+                </a>
+            </li>
+
+            <li>
+                <a href="{{ url_for('api_bp.sales') }}">
+                    <i class="bi bi-receipt"></i>
+                    Sales
+                </a>
+            </li>
+            {% endif %}
+
+            {% if current_user.role == 'admin' %}
+            <li>
+                <a href="{{ url_for('api_bp.users') }}">
+                    <i class="bi bi-people"></i>
+                    Users
+                </a>
+            </li>
+            {% endif %}
+
+            {% if current_user.role == 'pembeli' %}
+            <li>
+                <a href="{{ url_for('api_bp.catalog') }}">
+                    <i class="bi bi-bag"></i>
+                    Katalog Produk
+                </a>
+            </li>
+
+            <li>
+                <a href="{{ url_for('api_bp.buyer_cart') }}">
+                    <i class="bi bi-cart3"></i>
+                    Keranjang
+                </a>
+            </li>
+
+            <li>
+                <a href="{{ url_for('api_bp.my_purchases') }}">
+                    <i class="bi bi-clock-history"></i>
+                    Pembelian Saya
+                </a>
+            </li>
+            {% endif %}
+
+        </ul>
+
+        <div class="sidebar-bottom">
+
+            <div class="sidebar-profile">
+                <div class="profile-avatar">
+                    {{ current_user.name[:1]|upper }}
+                </div>
+
+                <div class="profile-detail">
+                    <strong>{{ current_user.name }}</strong>
+                    <small>{{ current_user.role }}</small>
+                </div>
+            </div>
+
+            <ul class="sidebar-menu">
+                <li>
+                    <a href="{{ url_for('logout') }}">
+                        <i class="bi bi-box-arrow-left"></i>
+                        Logout
+                    </a>
+                </li>
+            </ul>
+
+        </div>
+    </aside>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- TOPBAR -->
+        <div class="topbar">
+
+            <div class="topbar-left">
+                <button class="mobile-toggle" id="menuToggle" type="button">
+                    <i class="bi bi-list"></i>
+                </button>
+
+                <div>
+                    <h5>Dashboard</h5>
+                    <p>Ringkasan aktivitas KOPERASI O</p>
+                </div>
+            </div>
+
+            <div class="topbar-date">
+                <i class="bi bi-calendar3 me-2"></i>
+                <span id="currentDate">Memuat tanggal...</span>
+            </div>
+
+        </div>
+
+        <!-- WELCOME BANNER -->
+        <section class="welcome-banner">
+            <span class="welcome-tag">
+                {% if current_user.role == 'admin' %}
+                    Administrator
+                {% elif current_user.role == 'penjual' %}
+                    Seller Dashboard
+                {% else %}
+                    Buyer Dashboard
+                {% endif %}
+            </span>
+
+            <h2>
+                Selamat Datang,
+                {{ current_user.name }}!
+                <span>👋</span>
+            </h2>
+
+            <p>
+                {% if current_user.role == 'admin' %}
+                    Selamat bekerja! Pantau aktivitas penjualan, produk,
+                    stok, dan pengguna melalui dashboard administrator.
+                {% elif current_user.role == 'penjual' %}
+                    Selamat bekerja! Kelola produk, layani transaksi,
+                    dan pantau aktivitas penjualan hari ini.
+                {% elif current_user.role == 'pembeli' %}
+                    Selamat berbelanja! Temukan produk favoritmu dan
+                    lakukan pembelian dengan mudah melalui KOPERASI O.
+                {% endif %}
+            </p>
+        </section>
+
+        <!-- ADMIN DASHBOARD -->
+        {% if current_user.role == 'admin' %}
+
+            <div class="section-heading">
+                <h5>Statistik Penjualan</h5>
+                <span>Data berdasarkan aktivitas transaksi</span>
+            </div>
+
+            <div class="charts-grid">
+
+                <div class="chart-card">
+                    <div class="chart-title">Statistik Penjualan Produk</div>
+                    <div class="chart-subtitle">
+                        Perbandingan jumlah produk yang terjual
+                    </div>
+
+                    <div class="chart-area">
+                        <canvas id="pieChart"></canvas>
+                    </div>
+                    <div id="pieMessage" class="loading-text text-center mt-2">
+                        Memuat data penjualan...
+                    </div>
+                </div>
+
+                <div class="chart-card">
+                    <div class="chart-title">Produk Terjual per Hari</div>
+                    <div class="chart-subtitle">
+                        Ringkasan penjualan dalam lima hari terakhir
+                    </div>
+
+                    <div class="chart-area">
+                        <canvas id="stockBarChart"></canvas>
+                    </div>
+                    <div id="barMessage" class="loading-text text-center mt-2">
+                        Memuat data penjualan...
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="section-heading">
+                <h5>Akses Cepat</h5>
+                <span>Kelola sistem dengan mudah</span>
+            </div>
+
+            <div class="quick-grid">
+
+                <a href="{{ url_for('api_bp.products') }}" class="quick-card">
+                    <div class="quick-icon">
+                        <i class="bi bi-box-seam"></i>
+                    </div>
+                    <div>
+                        <strong>Kelola Produk</strong>
+                        <small>Atur produk dan stok</small>
+                    </div>
+                </a>
+
+                <a href="{{ url_for('api_bp.sales') }}" class="quick-card">
+                    <div class="quick-icon">
+                        <i class="bi bi-receipt"></i>
+                    </div>
+                    <div>
+                        <strong>Data Penjualan</strong>
+                        <small>Lihat transaksi</small>
+                    </div>
+                </a>
+
+                <a href="{{ url_for('api_bp.users') }}" class="quick-card">
+                    <div class="quick-icon">
+                        <i class="bi bi-people"></i>
+                    </div>
+                    <div>
+                        <strong>Kelola Pengguna</strong>
+                        <small>Atur akun pengguna</small>
+                    </div>
+                </a>
+
+            </div>
+
+        <!-- PENJUAL DASHBOARD -->
+        {% elif current_user.role == 'penjual' %}
+
+            <div class="section-heading">
+                <h5>Aktivitas Hari Ini</h5>
+                <span id="sellerDate">
+                    {{ current_date if current_date else 'Hari ini' }}
+                </span>
+            </div>
+
+            <div class="stats-grid">
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <div>
+                            <small>Total Produk Terjual</small>
+                        </div>
+                        <div class="stat-icon icon-purple">
+                            <i class="bi bi-boxes"></i>
+                        </div>
+                    </div>
+                    <h3 id="totalSoldToday">0</h3>
+                    <small>Unit terjual hari ini</small>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <div>
+                            <small>Transaksi Member</small>
+                        </div>
+                        <div class="stat-icon icon-green">
+                            <i class="bi bi-person-check"></i>
+                        </div>
+                    </div>
+                    <h3 id="memberTransaction">0</h3>
+                    <small>Transaksi pelanggan member</small>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <div>
+                            <small>Transaksi Non-Member</small>
+                        </div>
+                        <div class="stat-icon icon-orange">
+                            <i class="bi bi-person"></i>
+                        </div>
+                    </div>
+                    <h3 id="nonMemberTransaction">0</h3>
+                    <small>Transaksi pelanggan umum</small>
+                </div>
+
+            </div>
+
+            <div class="section-heading">
+                <h5>Akses Cepat</h5>
+                <span>Menu operasional penjual</span>
+            </div>
+
+            <div class="quick-grid">
+
+                <a href="{{ url_for('api_bp.products') }}" class="quick-card">
+                    <div class="quick-icon">
+                        <i class="bi bi-box-seam"></i>
+                    </div>
+                    <div>
+                        <strong>Produk</strong>
+                        <small>Lihat daftar produk</small>
+                    </div>
+                </a>
+
+                <a href="{{ url_for('api_bp.sales') }}" class="quick-card">
+                    <div class="quick-icon">
+                        <i class="bi bi-cart-check"></i>
+                    </div>
+                    <div>
+                        <strong>Transaksi Penjualan</strong>
+                        <small>Kelola transaksi pelanggan</small>
+                    </div>
+                </a>
+
+            </div>
+
+        <!-- PEMBELI DASHBOARD -->
+        {% elif current_user.role == 'pembeli' %}
+
+            <div class="section-heading">
+                <h5>Mulai Berbelanja</h5>
+                <span>Semua kebutuhan belanja dalam satu tempat</span>
+            </div>
+
+            <div class="quick-grid">
+
+                <a href="{{ url_for('api_bp.catalog') }}" class="quick-card">
+                    <div class="quick-icon">
+                        <i class="bi bi-bag"></i>
+                    </div>
+                    <div>
+                        <strong>Katalog Produk</strong>
+                        <small>Lihat dan pilih produk</small>
+                    </div>
+                </a>
+
+                <a href="{{ url_for('api_bp.buyer_cart') }}" class="quick-card">
+                    <div class="quick-icon">
+                        <i class="bi bi-cart3"></i>
+                    </div>
+                    <div>
+                        <strong>Keranjang Belanja</strong>
+                        <small>Lihat produk pilihanmu</small>
+                    </div>
+                </a>
+
+                <a href="{{ url_for('api_bp.my_purchases') }}" class="quick-card">
+                    <div class="quick-icon">
+                        <i class="bi bi-clock-history"></i>
+                    </div>
+                    <div>
+                        <strong>Riwayat Pembelian</strong>
+                        <small>Lihat transaksi sebelumnya</small>
+                    </div>
+                </a>
+
+            </div>
+
+        {% endif %}
+
+        <div class="footer">
+            &copy; <span id="year"></span> KOPERASI O. All Rights Reserved.
+        </div>
+
+    </main>
+
+    <script>
+        // Tanggal dan tahun
+        const now = new Date();
+
+        document.getElementById('currentDate').textContent =
+            now.toLocaleDateString('id-ID', {
+                weekday: 'long',
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric'
+            });
+
+        document.getElementById('year').textContent = now.getFullYear();
+
+        // Sidebar mobile
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('sidebarOverlay');
+
+        document.getElementById('menuToggle').addEventListener('click', function () {
+            sidebar.classList.toggle('show');
+            overlay.classList.toggle('show');
+        });
+
+        overlay.addEventListener('click', function () {
+            sidebar.classList.remove('show');
+            overlay.classList.remove('show');
+        });
+
+        // Format angka
+        function formatNumber(value) {
+            return Number(value || 0).toLocaleString('id-ID');
+        }
+
+        // ADMIN: PIE CHART
+        {% if current_user.role == 'admin' %}
+
+        Chart.register(ChartDataLabels);
+
+        fetch("{{ url_for('api_bp.pie_chart_data') }}")
+            .then(response => {
+                if (!response.ok) throw new Error('Gagal mengambil data');
+                return response.json();
+            })
+            .then(data => {
+                const products = Array.isArray(data) ? data : (data.products || []);
+
+                const labels = products.map(item => item.name);
+                const values = products.map(item => Number(item.sales || 0));
+
+                const message = document.getElementById('pieMessage');
+
+                if (products.length === 0) {
+                    message.textContent = 'Belum ada data penjualan produk.';
+                    return;
+                }
+
+                message.textContent = '';
+
+                new Chart(document.getElementById('pieChart'), {
+                    type: 'doughnut',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            data: values,
+                            backgroundColor: [
+                                '#4f46e5',
+                                '#2563eb',
+                                '#16a36a',
+                                '#f59e0b',
+                                '#e85d91',
+                                '#06b6d4',
+                                '#8b5cf6',
+                                '#f97316',
+                                '#64748b',
+                                '#14b8a6'
+                            ],
+                            borderWidth: 3,
+                            borderColor: '#ffffff',
+                            hoverOffset: 8
+                        }]
+                    },
+                    options: {
+                        maintainAspectRatio: false,
+                        responsive: true,
+                        cutout: '55%',
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    usePointStyle: true,
+                                    pointStyle: 'circle',
+                                    padding: 17,
+                                    font: {
+                                        family: 'Poppins',
+                                        size: 10
+                                    }
+                                }
+                            },
+                            datalabels: {
+                                color: '#fff',
+                                font: {
+                                    weight: 'bold',
+                                    size: 10
+                                },
+                                formatter: (value, context) => {
+                                    const total = context.chart.data.datasets[0].data
+                                        .reduce((a, b) => a + b, 0);
+
+                                    if (!total) return '';
+
+                                    return (value * 100 / total).toFixed(1) + '%';
+                                }
+                            }
+                        }
+                    }
+                });
+            })
+            .catch(error => {
+                console.error('Pie chart error:', error);
+                document.getElementById('pieMessage').textContent =
+                    'Data penjualan belum dapat dimuat.';
+            });
+
+        // ADMIN: BAR CHART
+        fetch("{{ url_for('api_bp.bar_chart_data') }}")
+            .then(response => {
+                if (!response.ok) throw new Error('Gagal mengambil data');
+                return response.json();
+            })
+            .then(data => {
+                const message = document.getElementById('barMessage');
+
+                const today = new Date();
+                const lastFiveDays = [];
+                const stockData = [];
+
+                // Menggunakan tanggal lokal, bukan UTC
+                function localDateString(date) {
+                    const year = date.getFullYear();
+                    const month = String(date.getMonth() + 1).padStart(2, '0');
+                    const day = String(date.getDate()).padStart(2, '0');
+
+                    return `${year}-${month}-${day}`;
+                }
+
+                for (let i = 4; i >= 0; i--) {
+                    const date = new Date(today);
+                    date.setDate(today.getDate() - i);
+
+                    lastFiveDays.push({
+                        raw: localDateString(date),
+                        label: date.toLocaleDateString('id-ID', {
+                            day: 'numeric',
+                            month: 'short'
+                        })
+                    });
+
+                    stockData.push(0);
+                }
+
+                (Array.isArray(data) ? data : []).forEach(item => {
+                    const index = lastFiveDays.findIndex(day => day.raw === item.date);
+
+                    if (index !== -1) {
+                        stockData[index] = Number(item.total_stock_sold || 0);
+                    }
+                });
+
+                message.textContent = '';
+
+                new Chart(document.getElementById('stockBarChart'), {
+                    type: 'bar',
+                    data: {
+                        labels: lastFiveDays.map(day => day.label),
+                        datasets: [{
+                            label: 'Produk Terjual',
+                            data: stockData,
+                            backgroundColor: [
+                                '#c7c4ff',
+                                '#a9a5ff',
+                                '#8580fa',
+                                '#6b63ed',
+                                '#4f46e5'
+                            ],
+                            borderRadius: 8,
+                            maxBarThickness: 45
+                        }]
+                    },
+                    options: {
+                        maintainAspectRatio: false,
+                        responsive: true,
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        },
+                        scales: {
+                            x: {
+                                grid: {
+                                    display: false
+                                },
+                                ticks: {
+                                    font: {
+                                        family: 'Poppins',
+                                        size: 9
+                                    }
+                                }
+                            },
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    precision: 0,
+                                    font: {
+                                        family: 'Poppins',
+                                        size: 9
+                                    }
+                                },
+                                grid: {
+                                    color: '#f0f1f6'
+                                }
+                            }
+                        }
+                    }
+                });
+            })
+            .catch(error => {
+                console.error('Bar chart error:', error);
+                document.getElementById('barMessage').textContent =
+                    'Data penjualan belum dapat dimuat.';
+            });
+
+        {% endif %}
+
+        // PENJUAL: DASHBOARD STATISTIK
+        {% if current_user.role == 'penjual' %}
+
+        fetch("{{ url_for('api_bp.dashboard_employee') }}")
+            .then(response => {
+                if (!response.ok) throw new Error('Gagal mengambil data');
+                return response.json();
+            })
+            .then(data => {
+                document.getElementById('totalSoldToday').textContent =
+                    formatNumber(data.total_sold);
+
+                document.getElementById('memberTransaction').textContent =
+                    formatNumber(data.total_member_transaction);
+
+                document.getElementById('nonMemberTransaction').textContent =
+                    formatNumber(data.total_non_member_transaction);
+            })
+            .catch(error => {
+                console.error('Seller dashboard error:', error);
+
+                document.getElementById('totalSoldToday').textContent = '-';
+                document.getElementById('memberTransaction').textContent = '-';
+                document.getElementById('nonMemberTransaction').textContent = '-';
+            });
+
+        {% endif %}
+    </script>
+
+</body>
+</html>

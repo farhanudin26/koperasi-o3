@@ -1,0 +1,7 @@
+Flask
+Flask-Bcrypt
+Flask-Session
+Flask-Login
+Flask-SQLAlchemy
+Flask-Migrate
+Babel

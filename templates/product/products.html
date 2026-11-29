@@ -1,0 +1,348 @@
+
+{% extends "base.html" %}
+
+{% block title %}Produk | KOPERASI O{% endblock %}
+
+{% block page_heading %}Data Produk{% endblock %}
+{% block page_subheading %}Kelola produk, harga, dan ketersediaan stok{% endblock %}
+
+{% block extra_css %}
+<style>
+    .product-card {
+        background: #fff;
+        border: 1px solid #e9edf5;
+        border-radius: 18px;
+        padding: 22px;
+        box-shadow: 0 4px 15px rgba(20, 35, 70, .04);
+    }
+
+    .product-toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        flex-wrap: wrap;
+        margin-bottom: 20px;
+    }
+
+    .product-search {
+        max-width: 300px;
+    }
+
+    .table thead th {
+        background: #f5f7fb;
+        color: #475569;
+        font-size: 13px;
+        font-weight: 600;
+        padding: 14px;
+        border-bottom: 1px solid #e5eaf2;
+        white-space: nowrap;
+    }
+
+    .table tbody td {
+        padding: 14px;
+        color: #475569;
+        vertical-align: middle;
+    }
+
+    .product-name {
+        color: #1e293b;
+        font-weight: 600;
+    }
+
+    .product-image {
+        width: 65px;
+        height: 65px;
+        object-fit: cover;
+        border-radius: 12px;
+        border: 1px solid #e5e7eb;
+        background: #f8fafc;
+    }
+
+    .no-image {
+        width: 65px;
+        height: 65px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+        background: #f1f5f9;
+        color: #94a3b8;
+        font-size: 22px;
+    }
+
+    .stock-badge {
+        display: inline-block;
+        padding: 6px 10px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .stock-available {
+        background: #dcfce7;
+        color: #15803d;
+    }
+
+    .stock-low {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .stock-empty {
+        background: #fee2e2;
+        color: #b91c1c;
+    }
+
+    .btn-action {
+        width: 34px;
+        height: 34px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 8px;
+    }
+
+    .empty-state {
+        padding: 45px 15px;
+        text-align: center;
+        color: #94a3b8;
+    }
+
+    @media (max-width: 576px) {
+        .product-search {
+            max-width: 100%;
+            width: 100%;
+        }
+
+        .product-toolbar .toolbar-actions {
+            width: 100%;
+        }
+
+        .product-toolbar .toolbar-actions a {
+            flex: 1;
+            text-align: center;
+        }
+
+        .product-card {
+            padding: 16px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="product-card">
+
+    <!-- Toolbar -->
+    <div class="product-toolbar">
+
+        <div>
+            <h5 class="mb-1 fw-bold">Daftar Produk</h5>
+            <small class="text-muted">
+                Total {{ products|length }} produk
+            </small>
+        </div>
+
+        <div class="toolbar-actions d-flex gap-2 flex-wrap">
+
+            <input
+                type="text"
+                id="searchProduct"
+                class="form-control product-search"
+                placeholder="Cari produk..."
+            >
+
+            {% if current_user.role in ['admin', 'penjual'] %}
+
+            <a href="{{ url_for('api_bp.add_product') }}"
+               class="btn btn-primary">
+                <i class="bi bi-plus-circle me-1"></i>
+                Tambah Produk
+            </a>
+
+            <a href="{{ url_for('api_bp.export_products_excel') }}"
+               class="btn btn-success">
+                <i class="bi bi-file-earmark-excel me-1"></i>
+                Export Excel
+            </a>
+
+            {% endif %}
+
+        </div>
+    </div>
+
+    <!-- Tabel Produk -->
+    <div class="table-responsive">
+
+        <table class="table table-hover align-middle mb-0" id="productTable">
+
+            <thead>
+                <tr>
+                    <th width="60">No</th>
+                    <th>Nama Produk</th>
+                    <th>Harga</th>
+                    <th>Stok</th>
+                    <th>Gambar</th>
+
+                    {% if current_user.role in ['admin', 'penjual'] %}
+                    <th width="180" class="text-center">Aksi</th>
+                    {% endif %}
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for product in products %}
+
+                <tr>
+
+                    <td>{{ loop.index }}</td>
+
+                    <td>
+                        <div class="product-name">
+                            {{ product.name }}
+                        </div>
+                    </td>
+
+                    <td class="fw-semibold">
+                        Rp{{ "{:,.0f}".format(product.price) }}
+                    </td>
+
+                    <td>
+
+                        {% if product.stock == 0 %}
+
+                            <span class="stock-badge stock-empty">
+                                <i class="bi bi-x-circle me-1"></i>
+                                Habis
+                            </span>
+
+                        {% elif product.stock <= 10 %}
+
+                            <span class="stock-badge stock-low">
+                                <i class="bi bi-exclamation-circle me-1"></i>
+                                {{ product.stock }} tersisa
+                            </span>
+
+                        {% else %}
+
+                            <span class="stock-badge stock-available">
+                                <i class="bi bi-check-circle me-1"></i>
+                                {{ product.stock }}
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                    <td>
+
+                        {% if product.image %}
+
+                            <img
+                                src="{{ url_for('static', filename='uploads/products/' ~ product.image) }}"
+                                alt="{{ product.name }}"
+                                class="product-image"
+                            >
+
+                        {% else %}
+
+                            <div class="no-image">
+                                <i class="bi bi-image"></i>
+                            </div>
+
+                        {% endif %}
+
+                    </td>
+
+                    {% if current_user.role in ['admin', 'penjual'] %}
+
+                    <td class="text-center">
+
+                        <div class="d-flex gap-1 justify-content-center flex-wrap">
+
+                            <a href="{{ url_for('api_bp.edit_product', id=product.id) }}"
+                               class="btn btn-warning btn-sm btn-action"
+                               title="Edit Produk">
+                                <i class="bi bi-pencil-square"></i>
+                            </a>
+
+                            <a href="{{ url_for('api_bp.update_product_stock', id=product.id) }}"
+                               class="btn btn-info btn-sm btn-action text-white"
+                               title="Update Stok">
+                                <i class="bi bi-box-seam"></i>
+                            </a>
+
+                            <form
+                                action="{{ url_for('api_bp.delete_product', id=product.id) }}"
+                                method="POST"
+                                class="d-inline"
+                            >
+
+                                <button
+                                    type="submit"
+                                    class="btn btn-danger btn-sm btn-action"
+                                    title="Hapus Produk"
+                                    onclick="return confirm('Yakin ingin menghapus produk {{ product.name }}?')"
+                                >
+                                    <i class="bi bi-trash"></i>
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </td>
+
+                    {% endif %}
+
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="6">
+
+                        <div class="empty-state">
+                            <i class="bi bi-box-seam fs-1 d-block mb-3"></i>
+
+                            <h6 class="fw-bold">Belum Ada Produk</h6>
+
+                            <p class="mb-0">
+                                Produk belum tersedia di dalam sistem.
+                            </p>
+                        </div>
+
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Pencarian produk
+    document.getElementById('searchProduct').addEventListener('input', function () {
+
+        const keyword = this.value.toLowerCase();
+        const rows = document.querySelectorAll('#productTable tbody tr');
+
+        rows.forEach(function (row) {
+            const text = row.textContent.toLowerCase();
+            row.style.display = text.includes(keyword) ? '' : 'none';
+        });
+
+    });
+</script>
+{% endblock %}

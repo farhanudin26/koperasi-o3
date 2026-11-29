@@ -1,0 +1,224 @@
+
+{% extends "base.html" %}
+
+{% block title %}Katalog Produk - KOPERASI O{% endblock %}
+
+{% block page_heading %}Katalog Produk{% endblock %}
+
+{% block page_subheading %}
+Temukan dan pilih produk yang ingin Anda beli
+{% endblock %}
+
+{% block content %}
+
+<style>
+    .catalog-header {
+        background: linear-gradient(120deg, #3730a3, #4f46e5, #2563eb);
+        color: white;
+        border-radius: 17px;
+        padding: 25px;
+        margin-bottom: 25px;
+    }
+
+    .catalog-header h4 {
+        font-weight: 700;
+        margin-bottom: 7px;
+    }
+
+    .catalog-header p {
+        font-size: 12px;
+        margin: 0;
+        opacity: .8;
+    }
+
+    .product-card {
+        height: 100%;
+        border: none;
+        border-radius: 15px;
+        overflow: hidden;
+        background: white;
+        box-shadow: 0 4px 18px rgba(30,40,80,.05);
+        transition: .25s;
+    }
+
+    .product-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 9px 25px rgba(30,40,80,.10);
+    }
+
+    .product-image {
+        height: 185px;
+        background: #f3f4fa;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+    }
+
+    .product-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .product-placeholder {
+        font-size: 55px;
+        color: #c5c9d8;
+    }
+
+    .product-info {
+        padding: 17px;
+    }
+
+    .product-name {
+        font-size: 14px;
+        font-weight: 700;
+        color: #252b45;
+        margin-bottom: 8px;
+    }
+
+    .product-price {
+        font-size: 17px;
+        font-weight: 700;
+        color: #4f46e5;
+        margin-bottom: 8px;
+    }
+
+    .product-stock {
+        font-size: 10px;
+        color: #858da1;
+        margin-bottom: 15px;
+    }
+
+    .quantity-input {
+        max-width: 85px;
+    }
+
+    .empty-catalog {
+        background: white;
+        border-radius: 15px;
+        padding: 55px 20px;
+        text-align: center;
+        color: #9299aa;
+    }
+
+    .empty-catalog i {
+        font-size: 45px;
+        display: block;
+        margin-bottom: 15px;
+    }
+</style>
+
+<div class="catalog-header">
+    <h4><i class="bi bi-bag-heart me-2"></i>Selamat Datang di KOPERASI O</h4>
+    <p>Pilih produk favorit Anda dan masukkan ke keranjang belanja.</p>
+</div>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        {% for category, message in messages %}
+            <div class="alert alert-{{ category }} alert-dismissible fade show">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+{% endwith %}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h6 class="fw-bold mb-1">Daftar Produk</h6>
+        <small class="text-muted">Produk yang tersedia untuk dibeli</small>
+    </div>
+
+    <a href="{{ url_for('api_bp.buyer_cart') }}"
+       class="btn btn-primary btn-sm">
+        <i class="bi bi-cart3 me-1"></i>
+        Keranjang
+    </a>
+</div>
+
+<div class="row g-4">
+
+    {% for product in products %}
+
+    <div class="col-xl-3 col-lg-4 col-md-6 col-sm-6">
+
+        <div class="product-card">
+
+            <div class="product-image">
+                {% if product.image %}
+                    <img
+                        src="{{ url_for('static', filename='uploads/products/' ~ product.image) }}"
+                        alt="{{ product.name }}"
+                        onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
+                    >
+                    <i class="bi bi-image product-placeholder" style="display:none;"></i>
+                {% else %}
+                    <i class="bi bi-image product-placeholder"></i>
+                {% endif %}
+            </div>
+
+            <div class="product-info">
+
+                <div class="product-name">
+                    {{ product.name }}
+                </div>
+
+                <div class="product-price">
+                    Rp {{ "{:,.0f}".format(product.price|float) }}
+                </div>
+
+                <div class="product-stock">
+                    <i class="bi bi-box-seam me-1"></i>
+                    Stok tersedia: {{ product.stock }}
+                </div>
+
+                <form action="{{ url_for('api_bp.cart_add') }}" method="POST">
+
+                    <input type="hidden"
+                           name="product_id"
+                           value="{{ product.id }}">
+
+                    <div class="d-flex gap-2">
+
+                        <input
+                            type="number"
+                            name="quantity"
+                            class="form-control quantity-input"
+                            value="1"
+                            min="1"
+                            max="{{ product.stock }}"
+                            required
+                        >
+
+                        <button type="submit" class="btn btn-primary btn-sm flex-grow-1">
+                            <i class="bi bi-cart-plus me-1"></i>
+                            Tambah
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    {% else %}
+
+    <div class="col-12">
+        <div class="empty-catalog">
+            <i class="bi bi-box-seam"></i>
+            <h6 class="fw-bold">Belum Ada Produk</h6>
+            <p class="mb-0">Saat ini belum ada produk yang tersedia.</p>
+        </div>
+    </div>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}

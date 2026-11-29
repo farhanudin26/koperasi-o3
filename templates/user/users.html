@@ -1,0 +1,271 @@
+
+{% extends "base.html" %}
+
+{% block title %}Data Users | KOPERASI O{% endblock %}
+
+{% block page_heading %}Data Users{% endblock %}
+{% block page_subheading %}Kelola akun admin, penjual, dan pembeli{% endblock %}
+
+{% block extra_css %}
+<style>
+    .user-card {
+        background: #fff;
+        border: 1px solid #e9edf5;
+        border-radius: 16px;
+        padding: 22px;
+        box-shadow: 0 4px 15px rgba(20, 35, 70, .04);
+    }
+
+    .user-toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 20px;
+    }
+
+    .user-search {
+        max-width: 300px;
+    }
+
+    .table thead th {
+        background: #f5f7fb;
+        color: #475569;
+        font-size: 13px;
+        font-weight: 600;
+        padding: 14px;
+        border-bottom: 1px solid #e5eaf2;
+        white-space: nowrap;
+    }
+
+    .table tbody td {
+        padding: 14px;
+        color: #475569;
+        vertical-align: middle;
+    }
+
+    .user-name {
+        color: #1e293b;
+        font-weight: 600;
+    }
+
+    .role-badge {
+        display: inline-block;
+        padding: 6px 11px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .role-admin {
+        background: #ede9fe;
+        color: #6d28d9;
+    }
+
+    .role-penjual {
+        background: #dbeafe;
+        color: #1d4ed8;
+    }
+
+    .role-pembeli {
+        background: #dcfce7;
+        color: #15803d;
+    }
+
+    .btn-action {
+        width: 34px;
+        height: 34px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 8px;
+    }
+
+    .empty-state {
+        padding: 45px 15px;
+        text-align: center;
+        color: #94a3b8;
+    }
+
+    @media (max-width: 576px) {
+        .user-search {
+            max-width: 100%;
+            width: 100%;
+        }
+
+        .user-toolbar .toolbar-actions {
+            width: 100%;
+            display: flex;
+            gap: 8px;
+        }
+
+        .user-toolbar .toolbar-actions a {
+            flex: 1;
+            text-align: center;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="user-card">
+
+    <!-- Toolbar -->
+    <div class="user-toolbar">
+
+        <div>
+            <h5 class="mb-1 fw-bold">Daftar Pengguna</h5>
+            <small class="text-muted">
+                Total {{ users|length }} pengguna terdaftar
+            </small>
+        </div>
+
+        <div class="toolbar-actions d-flex gap-2 flex-wrap">
+
+            <input
+                type="text"
+                id="searchUser"
+                class="form-control user-search"
+                placeholder="Cari nama pengguna..."
+            >
+
+            <a href="{{ url_for('api_bp.add_user') }}"
+               class="btn btn-primary">
+                <i class="bi bi-person-plus me-1"></i>
+                Tambah User
+            </a>
+
+            <a href="{{ url_for('api_bp.export_users_excel') }}"
+               class="btn btn-success">
+                <i class="bi bi-file-earmark-excel me-1"></i>
+                Export Excel
+            </a>
+
+        </div>
+    </div>
+
+    <!-- Tabel User -->
+    <div class="table-responsive">
+
+        <table class="table table-hover align-middle mb-0" id="userTable">
+
+            <thead>
+                <tr>
+                    <th width="70">No</th>
+                    <th>Nama Pengguna</th>
+                    <th>Role</th>
+                    <th width="150" class="text-center">Aksi</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for user in users %}
+
+                <tr>
+                    <td>{{ loop.index }}</td>
+
+                    <td>
+                        <div class="user-name">
+                            <i class="bi bi-person-circle me-2 text-secondary"></i>
+                            {{ user.name }}
+                        </div>
+                    </td>
+
+                    <td>
+                        {% if user.role == 'admin' %}
+                            <span class="role-badge role-admin">
+                                <i class="bi bi-shield-check me-1"></i>
+                                Admin
+                            </span>
+
+                        {% elif user.role == 'penjual' %}
+                            <span class="role-badge role-penjual">
+                                <i class="bi bi-shop me-1"></i>
+                                Penjual
+                            </span>
+
+                        {% elif user.role == 'pembeli' %}
+                            <span class="role-badge role-pembeli">
+                                <i class="bi bi-person me-1"></i>
+                                Pembeli
+                            </span>
+
+                        {% else %}
+                            <span class="badge bg-secondary">
+                                {{ user.role }}
+                            </span>
+                        {% endif %}
+                    </td>
+
+                    <td class="text-center">
+
+                        <a href="{{ url_for('api_bp.edit_user', id=user.id) }}"
+                           class="btn btn-warning btn-sm btn-action"
+                           title="Edit User">
+                            <i class="bi bi-pencil-square"></i>
+                        </a>
+
+                        {% if user.id != current_user.id %}
+
+                        <a href="{{ url_for('api_bp.delete_user', id=user.id) }}"
+                           class="btn btn-danger btn-sm btn-action"
+                           title="Hapus User"
+                           onclick="return confirm('Yakin ingin menghapus user {{ user.name }}?')">
+                            <i class="bi bi-trash"></i>
+                        </a>
+
+                        {% else %}
+
+                        <button type="button"
+                                class="btn btn-secondary btn-sm btn-action"
+                                disabled
+                                title="Tidak dapat menghapus akun sendiri">
+                            <i class="bi bi-lock"></i>
+                        </button>
+
+                        {% endif %}
+
+                    </td>
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="4">
+                        <div class="empty-state">
+                            <i class="bi bi-people fs-1 d-block mb-3"></i>
+                            <h6 class="fw-bold">Belum Ada Pengguna</h6>
+                            <p class="mb-0">
+                                Silakan tambahkan pengguna baru.
+                            </p>
+                        </div>
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+        </table>
+
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Pencarian user berdasarkan nama atau role
+    document.getElementById('searchUser').addEventListener('input', function () {
+        const keyword = this.value.toLowerCase();
+        const rows = document.querySelectorAll('#userTable tbody tr');
+
+        rows.forEach(function (row) {
+            const text = row.textContent.toLowerCase();
+            row.style.display = text.includes(keyword) ? '' : 'none';
+        });
+    });
+</script>
+{% endblock %}

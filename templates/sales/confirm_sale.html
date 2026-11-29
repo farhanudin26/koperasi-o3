@@ -1,0 +1,620 @@
+
+{% extends "base.html" %}
+
+{% block title %}Konfirmasi Penjualan - KOPERASI O{% endblock %}
+{% block page_heading %}Konfirmasi Penjualan{% endblock %}
+{% block page_subheading %}Periksa data pelanggan dan selesaikan transaksi{% endblock %}
+
+{% block extra_css %}
+<style>
+    .confirm-wrapper {
+        max-width: 850px;
+        margin: 0 auto;
+    }
+
+    .confirm-card {
+        background: #fff;
+        border: 1px solid #edf0f5;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 8px 30px rgba(31, 41, 55, .05);
+    }
+
+    .confirm-header {
+        padding: 25px 30px;
+        background: linear-gradient(135deg, #eef2ff, #f5f3ff);
+        border-bottom: 1px solid #e9edf5;
+    }
+
+    .confirm-icon {
+        width: 52px;
+        height: 52px;
+        border-radius: 15px;
+        background: #4f46e5;
+        color: white;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 23px;
+    }
+
+    .confirm-body {
+        padding: 30px;
+    }
+
+    .summary-box {
+        height: 100%;
+        padding: 20px;
+        border: 1px solid #e9edf5;
+        border-radius: 15px;
+        background: #f8fafc;
+    }
+
+    .summary-box .summary-label {
+        color: #64748b;
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 10px;
+    }
+
+    .summary-box .summary-value {
+        font-size: 21px;
+        font-weight: 800;
+        color: #1e293b;
+        margin-bottom: 0;
+    }
+
+    .summary-box.total .summary-value {
+        color: #4f46e5;
+    }
+
+    .summary-box.discount .summary-value {
+        color: #059669;
+    }
+
+    .form-section-title {
+        font-size: 16px;
+        font-weight: 700;
+        color: #1e293b;
+        margin-bottom: 20px;
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: #374151;
+        margin-bottom: 8px;
+    }
+
+    .form-control,
+    .form-select {
+        min-height: 47px;
+        border-radius: 11px;
+        border: 1px solid #dfe3eb;
+        padding: 10px 13px;
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+        border-color: #6366f1;
+        box-shadow: 0 0 0 3px rgba(99, 102, 241, .12);
+    }
+
+    .points-panel {
+        padding: 17px;
+        border-radius: 13px;
+        background: #eff6ff;
+        border: 1px solid #dbeafe;
+    }
+
+    .points-value {
+        font-size: 25px;
+        font-weight: 800;
+        color: #2563eb;
+    }
+
+    .btn-check-points {
+        border-radius: 0 10px 10px 0;
+        font-weight: 600;
+    }
+
+    .payment-panel {
+        background: #f8fafc;
+        border: 1px solid #e9edf5;
+        border-radius: 15px;
+        padding: 22px;
+    }
+
+    .return-display {
+        background: #ecfdf5;
+        border: 1px solid #d1fae5;
+        border-radius: 12px;
+        padding: 16px;
+    }
+
+    .return-value {
+        color: #059669;
+        font-size: 25px;
+        font-weight: 800;
+    }
+
+    .btn-save-sale {
+        min-height: 51px;
+        border: none;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #4f46e5, #7c3aed);
+        color: white;
+        font-weight: 700;
+        transition: .2s;
+    }
+
+    .btn-save-sale:hover {
+        color: white;
+        transform: translateY(-1px);
+        box-shadow: 0 6px 16px rgba(79, 70, 229, .2);
+    }
+
+    .btn-save-sale:disabled {
+        opacity: .6;
+        cursor: not-allowed;
+        transform: none;
+    }
+
+    @media (max-width: 576px) {
+        .confirm-header,
+        .confirm-body {
+            padding: 20px;
+        }
+
+        .summary-box .summary-value {
+            font-size: 18px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="confirm-wrapper">
+
+    <div class="confirm-card">
+
+        <!-- Header -->
+        <div class="confirm-header">
+            <div class="d-flex align-items-center gap-3">
+                <div class="confirm-icon">
+                    <i class="bi bi-receipt-cutoff"></i>
+                </div>
+                <div>
+                    <h5 class="fw-bold mb-1">Konfirmasi Penjualan</h5>
+                    <p class="text-muted mb-0 small">
+                        Periksa pembayaran sebelum menyimpan transaksi
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="confirm-body">
+
+            <!-- Ringkasan Harga -->
+            <h6 class="form-section-title">
+                <i class="bi bi-calculator text-primary me-2"></i>
+                Ringkasan Pembayaran
+            </h6>
+
+            <div class="row g-3 mb-4">
+
+                <div class="col-md-4">
+                    <div class="summary-box total">
+                        <div class="summary-label">Total Harga</div>
+                        <p class="summary-value">
+                            Rp{{ "{:,.0f}".format(total_price).replace(",", ".") }}
+                        </p>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="summary-box">
+                        <div class="summary-label">Poin Pelanggan</div>
+                        <p class="summary-value" id="customer_points_display">
+                            0
+                        </p>
+                        <small class="text-muted">Poin tersedia</small>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="summary-box discount">
+                        <div class="summary-label">Harga Setelah Poin</div>
+                        <p class="summary-value">
+                            Rp<span id="current_price_display">
+                                {{ "{:,.0f}".format(total_price).replace(",", ".") }}
+                            </span>
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+
+            <hr class="my-4">
+
+            <form method="POST" id="confirmSaleForm">
+
+                <!-- Informasi Pelanggan -->
+                <h6 class="form-section-title">
+                    <i class="bi bi-person-lines-fill text-primary me-2"></i>
+                    Informasi Pelanggan
+                </h6>
+
+                <div class="mb-3">
+                    <label for="customer_status" class="form-label">
+                        Status Pelanggan
+                    </label>
+
+                    <select name="customer_status"
+                            class="form-select"
+                            id="customer_status"
+                            onchange="toggleCustomerFields()"
+                            required>
+                        <option value="member">Member</option>
+                        <option value="non_member">Bukan Member</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label for="customer_name" class="form-label">
+                        Nama Pelanggan
+                    </label>
+
+                    <input type="text"
+                           name="customer_name"
+                           id="customer_name"
+                           class="form-control"
+                           placeholder="Masukkan nama pelanggan"
+                           required>
+                </div>
+
+                <div class="mb-4">
+                    <label for="no_hp" class="form-label">
+                        Nomor HP
+                    </label>
+
+                    <div class="input-group">
+                        <input type="text"
+                               name="no_hp"
+                               id="no_hp"
+                               class="form-control"
+                               placeholder="Contoh: 081234567890"
+                               required>
+
+                        <button type="button"
+                                class="btn btn-outline-primary btn-check-points"
+                                id="checkPointsButton"
+                                onclick="checkPointsByPhone()">
+                            <i class="bi bi-search me-1"></i>
+                            Cek Poin
+                        </button>
+                    </div>
+
+                    <small class="text-muted mt-2 d-block">
+                        Masukkan nomor HP member untuk memeriksa poin yang tersedia.
+                    </small>
+                </div>
+
+                <!-- Poin -->
+                <div id="points_section" class="mb-4">
+
+                    <div class="points-panel mb-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="fw-semibold text-primary">
+                                    Poin yang diperoleh
+                                </div>
+                                <small class="text-muted">
+                                    1% dari total pembelian
+                                </small>
+                            </div>
+
+                            <div class="points-value">
+                                <span id="earned_points_display">0</span>
+                                <small class="fs-6">Poin</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <input type="hidden"
+                           name="customer_point"
+                           id="customer_point"
+                           value="0">
+
+                    <div class="form-check">
+                        <input type="checkbox"
+                               class="form-check-input"
+                               name="use_point"
+                               id="use_point"
+                               value="1"
+                               onchange="calculateReturn()">
+
+                        <label class="form-check-label fw-semibold"
+                               for="use_point">
+                            Gunakan Poin (1 poin = Rp1)
+                        </label>
+                    </div>
+
+                    <small class="text-muted d-block mt-1">
+                        Poin yang digunakan akan mengurangi total pembayaran.
+                    </small>
+
+                </div>
+
+                <hr class="my-4">
+
+                <!-- Pembayaran -->
+                <h6 class="form-section-title">
+                    <i class="bi bi-wallet2 text-primary me-2"></i>
+                    Pembayaran
+                </h6>
+
+                <div class="payment-panel">
+
+                    <div class="mb-3">
+                        <label for="total_pay" class="form-label">
+                            Total Bayar (Rp)
+                        </label>
+
+                        <input type="number"
+                               name="total_pay"
+                               id="total_pay"
+                               class="form-control"
+                               min="0"
+                               step="1"
+                               placeholder="Masukkan jumlah uang pelanggan"
+                               required
+                               oninput="calculateReturn()">
+
+                        <div class="text-danger small mt-2"
+                             id="pay_warning"
+                             style="display:none;">
+                            <i class="bi bi-exclamation-circle me-1"></i>
+                            Total bayar tidak boleh kurang dari harga setelah poin.
+                        </div>
+                    </div>
+
+                    <div class="return-display">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="fw-semibold text-success">
+                                    Kembalian
+                                </div>
+                                <small class="text-muted">
+                                    Uang yang harus dikembalikan
+                                </small>
+                            </div>
+
+                            <div class="return-value">
+                                Rp<span id="total_return_display">0</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <input type="hidden"
+                           name="total_return"
+                           id="total_return"
+                           value="0">
+
+                    <input type="hidden"
+                           name="point_used"
+                           id="point_used"
+                           value="0">
+
+                </div>
+
+                <!-- Tombol -->
+                <button type="submit"
+                        class="btn btn-save-sale w-100 mt-4"
+                        id="submitButton">
+                    <i class="bi bi-check-circle me-2"></i>
+                    Simpan Penjualan
+                </button>
+
+                <p class="text-muted text-center small mt-3 mb-0">
+                    <i class="bi bi-shield-check me-1"></i>
+                    Pastikan informasi pelanggan dan pembayaran sudah benar.
+                </p>
+
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    let currentCustomerPoints = 0;
+
+    const totalPrice = Number({{ total_price|int }});
+    const earnedPoints = Math.floor(totalPrice * 0.01);
+
+    function formatNumber(number) {
+        return Math.max(0, Math.floor(number)).toLocaleString('id-ID');
+    }
+
+    function toggleCustomerFields() {
+        const status = document.getElementById('customer_status').value;
+
+        const nameField = document.getElementById('customer_name');
+        const phoneField = document.getElementById('no_hp');
+        const pointField = document.getElementById('customer_point');
+
+        const usePoint = document.getElementById('use_point');
+        const usePointSection = document.getElementById('points_section');
+        const checkButton = document.getElementById('checkPointsButton');
+
+        if (status === 'non_member') {
+            nameField.value = 'Customer';
+            phoneField.value = '-';
+
+            nameField.readOnly = true;
+            phoneField.readOnly = true;
+
+            currentCustomerPoints = 0;
+            usePoint.checked = false;
+
+            pointField.value = 0;
+
+            document.getElementById('customer_points_display').textContent = '0';
+            document.getElementById('earned_points_display').textContent = '0';
+
+            usePointSection.style.display = 'none';
+            checkButton.disabled = true;
+
+        } else {
+            nameField.value = '';
+            phoneField.value = '';
+
+            nameField.readOnly = false;
+            phoneField.readOnly = false;
+
+            currentCustomerPoints = 0;
+            usePoint.checked = false;
+
+            pointField.value = earnedPoints;
+
+            document.getElementById('customer_points_display').textContent = '0';
+            document.getElementById('earned_points_display').textContent = formatNumber(earnedPoints);
+
+            usePointSection.style.display = 'block';
+            checkButton.disabled = false;
+        }
+
+        updateCurrentPrice();
+        calculateReturn();
+    }
+
+    function checkPointsByPhone() {
+        const phone = document.getElementById('no_hp').value.trim();
+        const button = document.getElementById('checkPointsButton');
+
+        if (!phone || phone === '-') {
+            alert('Masukkan nomor HP pelanggan terlebih dahulu.');
+            return;
+        }
+
+        button.disabled = true;
+        button.innerHTML = '<span class="spinner-border spinner-border-sm"></span>';
+
+        fetch('/api/customer/points/' + encodeURIComponent(phone))
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Gagal mengambil data poin.');
+                }
+                return response.json();
+            })
+            .then(data => {
+                if (data.success) {
+                    currentCustomerPoints = Math.max(0, parseInt(data.points) || 0);
+
+                    document.getElementById('customer_points_display').textContent =
+                        formatNumber(currentCustomerPoints);
+
+                    updateCurrentPrice();
+                    calculateReturn();
+
+                    alert('Poin pelanggan berhasil ditemukan: ' +
+                          formatNumber(currentCustomerPoints) + ' poin');
+                } else {
+                    currentCustomerPoints = 0;
+
+                    document.getElementById('customer_points_display').textContent = '0';
+
+                    updateCurrentPrice();
+                    calculateReturn();
+
+                    alert(data.message || 'Pelanggan belum memiliki poin.');
+                }
+            })
+            .catch(error => {
+                alert(error.message || 'Gagal mengambil poin. Coba lagi.');
+            })
+            .finally(() => {
+                button.disabled = false;
+                button.innerHTML = '<i class="bi bi-search me-1"></i> Cek Poin';
+            });
+    }
+
+    function getPriceAfterPoints() {
+        const usePoints = document.getElementById('use_point').checked;
+
+        if (!usePoints) {
+            return totalPrice;
+        }
+
+        const pointsUsed = Math.min(currentCustomerPoints, totalPrice);
+
+        return totalPrice - pointsUsed;
+    }
+
+    function updateCurrentPrice() {
+        const priceAfterPoints = getPriceAfterPoints();
+
+        document.getElementById('current_price_display').textContent =
+            formatNumber(priceAfterPoints);
+    }
+
+    function calculateReturn() {
+        const usePoints = document.getElementById('use_point').checked;
+
+        const totalPayInput = document.getElementById('total_pay');
+        const totalPay = Math.max(0, Number(totalPayInput.value) || 0);
+
+        const priceAfterPoints = getPriceAfterPoints();
+
+        const pointsUsed = usePoints
+            ? Math.min(currentCustomerPoints, totalPrice)
+            : 0;
+
+        const totalReturn = Math.max(0, totalPay - priceAfterPoints);
+
+        document.getElementById('point_used').value = pointsUsed;
+        document.getElementById('total_return').value = totalReturn;
+
+        document.getElementById('total_return_display').textContent =
+            formatNumber(totalReturn);
+
+        document.getElementById('current_price_display').textContent =
+            formatNumber(priceAfterPoints);
+
+        const warning = document.getElementById('pay_warning');
+        const submitButton = document.getElementById('submitButton');
+
+        const insufficient = totalPay < priceAfterPoints;
+
+        warning.style.display =
+            totalPayInput.value !== '' && insufficient ? 'block' : 'none';
+
+        submitButton.disabled =
+            totalPayInput.value === '' || insufficient;
+    }
+
+    document.getElementById('confirmSaleForm').addEventListener('submit', function(e) {
+        const totalPay = Number(document.getElementById('total_pay').value);
+        const priceAfterPoints = getPriceAfterPoints();
+
+        if (!Number.isFinite(totalPay) || totalPay < priceAfterPoints) {
+            e.preventDefault();
+            alert('Jumlah pembayaran belum mencukupi.');
+            return;
+        }
+
+        const button = document.getElementById('submitButton');
+        button.disabled = true;
+        button.innerHTML =
+            '<span class="spinner-border spinner-border-sm me-2"></span>Menyimpan...';
+    });
+
+    document.addEventListener('DOMContentLoaded', function() {
+        document.getElementById('earned_points_display').textContent =
+            formatNumber(earnedPoints);
+
+        toggleCustomerFields();
+    });
+</script>
+{% endblock %}
