@@ -1,23 +1,22 @@
-from flask import Flask, render_template, request, redirect, url_for, session, flash
+from flask import Flask, render_template, request, redirect, url_for, session, flash, current_app
 from flask_bcrypt import Bcrypt
 from flask_session import Session
 from flask_login import LoginManager, login_user, login_required, logout_user, current_user
-from config import Config
-from models import db  # Import hanya db
+from flask_migrate import Migrate
 from babel.numbers import format_currency
 from datetime import date
-from flask_migrate import Migrate
+from config import Config
+from models import db
 from models.models import User, Product
-
+from extensions import bcrypt
 # Inisialisasi Flask
 app = Flask(__name__)
 app.config.from_object(Config)
 
 # Inisialisasi extensions
 db.init_app(app)
-migrate = Migrate(app, db) #migrate 
-bcrypt = Bcrypt(app)
-
+migrate = Migrate(app, db)
+bcrypt.init_app(app)
 # Session
 app.config["SESSION_TYPE"] = "filesystem"
 app.config["SESSION_PERMANENT"] = False
@@ -36,7 +35,7 @@ app.register_blueprint(api_bp, url_prefix='/api')
 
 @login_manager.user_loader
 def load_user(user_id):
-    return User.query.get(int(user_id))
+    return db.session.get(User, int(user_id))
 
 # Route untuk login
 @app.route('/', methods=['GET', 'POST'])

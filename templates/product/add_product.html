@@ -1,10 +1,10 @@
 
 {% extends "base.html" %}
 
-{% block title %}Tambah Produk | KOPERASI O{% endblock %}
+{% block title %}Tambah Produk | kOPERASI O<sup>3</sup>{% endblock %}
 
 {% block page_heading %}Tambah Produk{% endblock %}
-{% block page_subheading %}Tambahkan produk baru ke dalam katalog KOPERASI O{% endblock %}
+{% block page_subheading %}Tambahkan produk baru ke dalam katalog kOPERASI O<sup>3</sup>{% endblock %}
 
 {% block extra_css %}
 <style>
@@ -40,13 +40,13 @@
         margin-bottom: 8px;
     }
 
-    .form-control {
+    .form-control, .form-select {
         padding: 11px 13px;
         border-radius: 10px;
         border-color: #dce2ec;
     }
 
-    .form-control:focus {
+    .form-control:focus, .form-select:focus {
         border-color: #6366f1;
         box-shadow: 0 0 0 3px rgba(99, 102, 241, .12);
     }
@@ -96,6 +96,15 @@
         margin-bottom: 8px;
     }
 
+    .seller-info {
+        background: #eff6ff;
+        border: 1px solid #bfdbfe;
+        border-radius: 10px;
+        padding: 12px 14px;
+        color: #1e40af;
+        font-size: 13px;
+    }
+
     @media (max-width: 576px) {
         .add-product-card {
             padding: 20px;
@@ -122,16 +131,54 @@
 
         <form action="" method="POST" enctype="multipart/form-data" id="addProductForm">
 
-            <!-- Informasi Produk -->
+            {% if current_user.role == 'admin' %}
+
+            <div class="form-section-title">
+                <i class="bi bi-person-badge me-1"></i>
+                Informasi Penjual
+            </div>
+
+            <div class="mb-3">
+                <label for="seller_id" class="form-label">
+                    Pemilik Produk
+                </label>
+
+                <select
+                    id="seller_id"
+                    name="seller_id"
+                    class="form-select"
+                >
+                    <option value="">-- Belum ditentukan --</option>
+
+                    {% for seller in sellers %}
+                    <option value="{{ seller.id }}">
+                        {{ seller.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+
+                <div class="form-text">
+                    Pilih penjual yang memiliki produk ini. Jika belum ditentukan,
+                    produk tidak akan muncul di katalog marketplace.
+                </div>
+            </div>
+
+            {% elif current_user.role == 'penjual' %}
+
+            <div class="seller-info mb-3">
+                <i class="bi bi-info-circle me-1"></i>
+                Produk ini akan otomatis terdaftar atas nama akun Anda sebagai penjual.
+            </div>
+
+            {% endif %}
+
             <div class="form-section-title">
                 <i class="bi bi-info-circle me-1"></i>
                 Informasi Produk
             </div>
 
             <div class="mb-3">
-                <label for="name" class="form-label">
-                    Nama Produk
-                </label>
+                <label for="name" class="form-label">Nama Produk</label>
 
                 <input
                     type="text"
@@ -160,7 +207,7 @@
                             name="price"
                             class="form-control"
                             placeholder="15000"
-                            min="0"
+                            min="1"
                             step="1"
                             required
                         >
@@ -194,7 +241,6 @@
 
             </div>
 
-            <!-- Gambar Produk -->
             <div class="form-section-title">
                 <i class="bi bi-image me-1"></i>
                 Gambar Produk
@@ -211,16 +257,15 @@
                     id="image"
                     name="image"
                     class="form-control"
-                    accept="image/png,image/jpeg,image/jpg,image/webp"
+                    accept="image/png,image/jpeg,image/webp"
                 >
 
                 <div class="form-text">
-                    Format yang didukung: JPG, JPEG, PNG, dan WEBP.
+                    Format yang didukung: JPG, JPEG, PNG, dan WEBP. Maksimal 2 MB.
                 </div>
 
             </div>
 
-            <!-- Preview -->
             <div class="image-placeholder" id="imagePlaceholder">
                 <i class="bi bi-cloud-arrow-up"></i>
                 <span>Preview gambar produk akan muncul di sini</span>
@@ -258,7 +303,6 @@
                 </div>
             </div>
 
-            <!-- Tombol -->
             <div class="d-flex gap-2 flex-wrap mt-4">
 
                 <button type="submit" class="btn btn-primary px-4" id="submitButton">
@@ -284,6 +328,7 @@
 
 {% block extra_js %}
 <script>
+document.addEventListener('DOMContentLoaded', function () {
     const imageInput = document.getElementById('image');
     const imagePreview = document.getElementById('imagePreview');
     const previewWrapper = document.getElementById('previewWrapper');
@@ -291,6 +336,8 @@
     const fileName = document.getElementById('fileName');
     const fileSize = document.getElementById('fileSize');
     const removeImage = document.getElementById('removeImage');
+    const form = document.getElementById('addProductForm');
+    const submitButton = document.getElementById('submitButton');
 
     const allowedTypes = [
         'image/jpeg',
@@ -299,12 +346,9 @@
     ];
 
     imageInput.addEventListener('change', function () {
-
         const file = this.files[0];
 
-        if (!file) {
-            return;
-        }
+        if (!file) return;
 
         if (!allowedTypes.includes(file.type)) {
             alert('Format gambar tidak didukung. Gunakan JPG, PNG, atau WEBP.');
@@ -312,7 +356,6 @@
             return;
         }
 
-        // Batas ukuran 2 MB
         if (file.size > 2 * 1024 * 1024) {
             alert('Ukuran gambar maksimal 2 MB.');
             this.value = '';
@@ -323,10 +366,8 @@
 
         reader.onload = function (event) {
             imagePreview.src = event.target.result;
-
             fileName.textContent = file.name;
-            fileSize.textContent =
-                (file.size / 1024).toFixed(1) + ' KB';
+            fileSize.textContent = (file.size / 1024).toFixed(1) + ' KB';
 
             previewWrapper.style.display = 'block';
             imagePlaceholder.style.display = 'none';
@@ -335,7 +376,6 @@
         reader.readAsDataURL(file);
     });
 
-    // Hapus gambar yang dipilih
     removeImage.addEventListener('click', function () {
         imageInput.value = '';
         imagePreview.src = '';
@@ -344,13 +384,13 @@
         imagePlaceholder.style.display = 'flex';
     });
 
-    // Cegah submit ganda
-    document.getElementById('addProductForm').addEventListener('submit', function () {
-        const button = document.getElementById('submitButton');
+    form.addEventListener('submit', function () {
+        if (!form.checkValidity()) return;
 
-        button.disabled = true;
-        button.innerHTML =
+        submitButton.disabled = true;
+        submitButton.innerHTML =
             '<span class="spinner-border spinner-border-sm me-1"></span> Menyimpan...';
     });
+});
 </script>
 {% endblock %}

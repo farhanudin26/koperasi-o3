@@ -1,23 +1,23 @@
-from datetime import date, datetime
+from datetime import date, datetime, time, timedelta, timezone
 from decimal import Decimal, InvalidOperation
 from functools import wraps
 from io import BytesIO
 import os
-
+from extensions import bcrypt
 import pandas as pd
 from flask import (
     Blueprint, abort, current_app, flash, jsonify, redirect,
     render_template, request, send_file, session, url_for
 )
 from flask_login import current_user, login_required
-from sqlalchemy import func
+from sqlalchemy import func,or_
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from werkzeug.utils import secure_filename
 from xhtml2pdf import pisa
 
 from models import db
 from models.models import User, Product, Customer, Sale, DetailSale
-
+from zoneinfo import ZoneInfo
 
 api_bp = Blueprint("api_bp", __name__)
 
@@ -145,10 +145,11 @@ def save_product_image(file_storage):
     return candidate
 
 
-def cart_to_items(cart):
+
+def cart_to_items(cart, marketplace=False):
     """
-    Re-read product names, prices and stock from the database.
-    Never trust product price/subtotal sent by the browser.
+    Membaca ulang harga dan stok dari database.
+    Jika marketplace=True, produk wajib dimiliki akun penjual aktif.
     """
     if not isinstance(cart, dict) or not cart:
         raise ValueError("Keranjang masih kosong.")
@@ -159,10 +160,27 @@ def cart_to_items(cart):
     for product_id_raw, quantity_raw in cart.items():
         product_id = positive_int(product_id_raw, "ID produk")
         quantity = positive_int(quantity_raw, "Jumlah produk")
+
         product = db.session.get(Product, product_id)
 
         if product is None:
-            raise ValueError(f"Produk dengan ID {product_id} tidak ditemukan.")
+            raise ValueError(
+                f"Produk dengan ID {product_id} tidak ditemukan."
+            )
+
+        if marketplace:
+            if product.seller_id is None:
+                raise ValueError(
+                    f"Produk {product.name} belum memiliki penjual."
+                )
+
+            seller = db.session.get(User, product.seller_id)
+
+            if seller is None or seller.role != "penjual":
+                raise ValueError(
+                    f"Penjual produk {product.name} tidak valid."
+                )
+
         if product.stock < quantity:
             raise ValueError(
                 f"Stok {product.name} tidak mencukupi. "
@@ -170,6 +188,10 @@ def cart_to_items(cart):
             )
 
         price = money(product.price, f"Harga {product.name}")
+        if price <= 0:
+            raise ValueError(
+                f"Harga produk {product.name} harus lebih dari 0."
+            )
         subtotal = (price * quantity).quantize(Decimal("0.01"))
         total += subtotal
 
@@ -180,7 +202,6 @@ def cart_to_items(cart):
         })
 
     return items, total.quantize(Decimal("0.01"))
-
 
 def create_sale_transaction(
     items,
@@ -264,37 +285,44 @@ def create_sale_transaction(
 
 
 
+
 def authorized_sale_or_403(sale_id):
     sale = db.session.get(Sale, sale_id)
 
     if sale is None:
         abort(404)
 
-    # Admin dapat melihat seluruh invoice.
     if current_user.role == "admin":
         return sale
 
-    # Penjual hanya dapat melihat transaksi miliknya.
-    if current_user.role == "penjual":
-        if sale.user_id is not None and int(sale.user_id) == int(current_user.id):
-            return sale
-
-    # Pembeli hanya dapat melihat transaksi yang dibelinya sendiri.
     if current_user.role == "pembeli":
-        if sale.buyer_id is not None and int(sale.buyer_id) == int(current_user.id):
+        if sale.buyer_id == current_user.id:
             return sale
 
-    current_app.logger.warning(
-        "Akses invoice ditolak: sale_id=%s, role=%s, current_user_id=%s, "
-        "sale_user_id=%s, sale_buyer_id=%s",
-        sale.id,
-        current_user.role,
-        current_user.id,
-        sale.user_id,
-        sale.buyer_id,
-    )
+    if current_user.role == "penjual":
+        # Transaksi POS yang dilayani sendiri.
+        if sale.user_id == current_user.id:
+            return sale
+
+        # Transaksi marketplace yang berisi produk miliknya.
+        seller_has_product = (
+            db.session.query(DetailSale.id)
+            .join(
+                Product,
+                Product.id == DetailSale.product_id
+            )
+            .filter(
+                DetailSale.sale_id == sale.id,
+                Product.seller_id == current_user.id
+            )
+            .first()
+        )
+
+        if seller_has_product:
+            return sale
 
     abort(403)
+
 
 
 
@@ -315,7 +343,9 @@ def pie_chart_data():
     )
 
     if current_user.role == "penjual":
-        query = query.filter(Sale.user_id == current_user.id)
+        query = query.filter(
+            Product.seller_id == current_user.id
+        )
 
     rows = query.group_by(Product.id, Product.name).all()
     return jsonify([
@@ -324,22 +354,35 @@ def pie_chart_data():
     ])
 
 
+
 @api_bp.route("/bar_chart_data")
 @admin_penjual
 def bar_chart_data():
     sale_day = func.date(Sale.sale_date)
+
     query = (
         db.session.query(
             sale_day.label("sale_date"),
-            func.coalesce(func.sum(DetailSale.amount), 0).label("total_sold"),
+            func.coalesce(
+                func.sum(DetailSale.amount), 0
+            ).label("total_sold"),
         )
         .join(DetailSale, DetailSale.sale_id == Sale.id)
+        .join(Product, Product.id == DetailSale.product_id)
     )
 
     if current_user.role == "penjual":
-        query = query.filter(Sale.user_id == current_user.id)
+        query = query.filter(
+            Product.seller_id == current_user.id
+        )
 
-    rows = query.group_by(sale_day).order_by(sale_day).all()
+    rows = (
+        query
+        .group_by(sale_day)
+        .order_by(sale_day)
+        .all()
+    )
+
     return jsonify([
         {
             "date": sale_day_value.strftime("%Y-%m-%d"),
@@ -349,28 +392,83 @@ def bar_chart_data():
     ])
 
 
+
+
+
 @api_bp.route("/dashboard_employee")
 @admin_penjual
 def dashboard_employee():
-    today = date.today()
+    local_tz = ZoneInfo("Asia/Jakarta")
+    today = datetime.now(local_tz).date()
 
-    query = Sale.query.filter(func.date(Sale.sale_date) == today)
+    start_local = datetime.combine(
+        today,
+        time.min,
+        tzinfo=local_tz
+    )
+
+    end_local = start_local + timedelta(days=1)
+
+    start_utc = start_local.astimezone(
+        timezone.utc
+    ).replace(tzinfo=None)
+
+    end_utc = end_local.astimezone(
+        timezone.utc
+    ).replace(tzinfo=None)
+
+    query = Sale.query.filter(
+        Sale.sale_date >= start_utc,
+        Sale.sale_date < end_utc
+    )
+
     if current_user.role == "penjual":
-        query = query.filter(Sale.user_id == current_user.id)
+        query = (
+            query
+            .join(DetailSale, DetailSale.sale_id == Sale.id)
+            .join(Product, Product.id == DetailSale.product_id)
+            .filter(Product.seller_id == current_user.id)
+            .distinct()
+        )
 
     today_sales = query.all()
     sale_ids = [sale.id for sale in today_sales]
 
     total_sold = 0
-    if sale_ids:
-        total_sold = (
-            db.session.query(func.coalesce(func.sum(DetailSale.amount), 0))
-            .filter(DetailSale.sale_id.in_(sale_ids))
-            .scalar()
-        ) or 0
 
-    member_transactions = sum(1 for sale in today_sales if sale.customer_id is not None)
-    non_member_transactions = sum(1 for sale in today_sales if sale.customer_id is None)
+    if sale_ids:
+        detail_query = (
+            db.session.query(
+                func.coalesce(
+                    func.sum(DetailSale.amount), 0
+                )
+            )
+            .filter(DetailSale.sale_id.in_(sale_ids))
+        )
+
+        if current_user.role == "penjual":
+            detail_query = (
+                detail_query
+                .join(
+                    Product,
+                    Product.id == DetailSale.product_id
+                )
+                .filter(
+                    Product.seller_id == current_user.id
+                )
+            )
+
+        total_sold = detail_query.scalar() or 0
+
+    member_transactions = sum(
+        1 for sale in today_sales
+        if sale.customer_id is not None
+    )
+
+    non_member_transactions = sum(
+        1 for sale in today_sales
+        if sale.customer_id is None
+    )
 
     return jsonify({
         "total_sold": int(total_sold),
@@ -380,9 +478,67 @@ def dashboard_employee():
     })
 
 
+
 # =========================================================
 # USERS - ADMIN ONLY
 # =========================================================
+@api_bp.route("/register", methods=["GET", "POST"])
+def register():
+    if request.method == "POST":
+        name = request.form.get("name", "").strip()
+        password = request.form.get("password", "")
+        confirm_password = request.form.get("confirm_password", "")
+        role = request.form.get("role", "").strip().lower()
+
+        # Validasi username
+        if not name:
+            flash("Username wajib diisi.", "danger")
+            return redirect(url_for("api_bp.register"))
+
+        if len(name) < 3 or len(name) > 50:
+            flash("Username harus terdiri dari 3 sampai 50 karakter.", "danger")
+            return redirect(url_for("api_bp.register"))
+
+        if User.query.filter_by(name=name).first():
+            flash("Username sudah digunakan. Silakan gunakan username lain.", "danger")
+            return redirect(url_for("api_bp.register"))
+
+        # Validasi role: hanya penjual dan pembeli
+        if role not in ("penjual", "pembeli"):
+            flash("Jenis akun tidak valid.", "danger")
+            return redirect(url_for("api_bp.register"))
+
+        # Validasi password
+        if len(password) < 8:
+            flash("Password minimal 8 karakter.", "danger")
+            return redirect(url_for("api_bp.register"))
+
+        if password != confirm_password:
+            flash("Konfirmasi password tidak sama.", "danger")
+            return redirect(url_for("api_bp.register"))
+
+        try:
+            hashed_password = bcrypt.generate_password_hash(password).decode("utf-8")
+
+            new_user = User(
+                name=name,
+                password=hashed_password,
+                role=role
+            )
+
+            db.session.add(new_user)
+            db.session.commit()
+
+            flash("Registrasi berhasil! Silakan login menggunakan akun Anda.", "success")
+            return redirect(url_for("login"))
+
+        except Exception:
+            db.session.rollback()
+            current_app.logger.exception("Register user gagal")
+            flash("Terjadi kesalahan saat membuat akun. Silakan coba kembali.", "danger")
+            return redirect(url_for("api_bp.register"))
+
+    return render_template("register.html")
 
 @api_bp.route("/users")
 @admin_only
@@ -495,6 +651,20 @@ def delete_user(id):
     if user.role == "admin" and User.query.filter_by(role="admin").count() <= 1:
         flash("Tidak dapat menghapus admin terakhir.", "danger")
         return redirect(url_for("api_bp.users"))
+    if Product.query.filter_by(seller_id=user.id).first():
+        flash(
+            "User masih memiliki produk. "
+            "Pindahkan produk ke penjual lain sebelum menghapus akun.",
+            "warning",
+        )
+        return redirect(url_for("api_bp.users"))
+
+    if Sale.query.filter_by(buyer_id=user.id).first():
+        flash(
+            "User memiliki riwayat pembelian dan tidak dapat dihapus.",
+            "warning",
+        )
+        return redirect(url_for("api_bp.users"))
 
     # Do not delete a user who is referenced by sales.
     if Sale.query.filter_by(user_id=user.id).first():
@@ -504,6 +674,8 @@ def delete_user(id):
             "warning",
         )
         return redirect(url_for("api_bp.users"))
+    
+    
 
     try:
         db.session.delete(user)
@@ -542,10 +714,22 @@ def export_users_excel():
 # =========================================================
 
 @api_bp.route("/products")
+@login_required
 @admin_penjual
 def products():
-    products_data = Product.query.order_by(Product.name).all()
-    return render_template("product/products.html", products=products_data)
+    query = Product.query
+
+    if current_user.role == "penjual":
+        query = query.filter(
+            Product.seller_id == current_user.id
+        )
+
+    products_data = query.order_by(Product.id.desc()).all()
+
+    return render_template(
+        "product/products.html",
+        products=products_data
+    )
 
 
 @api_bp.route("/products/add", methods=["GET", "POST"])
@@ -562,11 +746,18 @@ def add_product():
 
             image_filename = save_product_image(request.files.get("image"))
 
+            seller_id = (
+                current_user.id
+                if current_user.role == "penjual"
+                else None
+            )
+
             db.session.add(Product(
                 name=name,
                 price=float(price),
                 stock=stock,
                 image=image_filename,
+                seller_id=seller_id,
             ))
             db.session.commit()
             flash("Produk berhasil ditambahkan!", "success")
@@ -586,6 +777,12 @@ def add_product():
 @admin_penjual
 def edit_product(id):
     product = Product.query.get_or_404(id)
+
+    if (
+        current_user.role == "penjual"
+        and product.seller_id != current_user.id
+    ):
+        abort(403)
 
     if request.method == "POST":
         try:
@@ -622,6 +819,11 @@ def edit_product(id):
 @admin_penjual
 def update_product_stock(id):
     product = Product.query.get_or_404(id)
+    if (
+    current_user.role == "penjual"
+    and product.seller_id != current_user.id
+        ):
+        abort(403)
 
     if request.method == "POST":
         try:
@@ -648,6 +850,11 @@ def update_product_stock(id):
 @admin_penjual
 def delete_product(id):
     product = Product.query.get_or_404(id)
+    if (
+    current_user.role == "penjual"
+    and product.seller_id != current_user.id
+):
+        abort(403)
 
     if DetailSale.query.filter_by(product_id=product.id).first():
         flash(
@@ -697,16 +904,42 @@ def export_products_excel():
 # CASHIER SALES - ADMIN / PENJUAL
 # =========================================================
 
+
 @api_bp.route("/sales", endpoint="sales")
 @admin_penjual
 def sales():
-    query = Sale.query.order_by(Sale.sale_date.desc())
+    query = Sale.query
 
     if current_user.role == "penjual":
-        query = query.filter(Sale.user_id == current_user.id)
+        query = (
+            query
+            .outerjoin(
+                DetailSale,
+                DetailSale.sale_id == Sale.id
+            )
+            .outerjoin(
+                Product,
+                Product.id == DetailSale.product_id
+            )
+            .filter(
+                or_(
+                    Sale.user_id == current_user.id,
+                    Product.seller_id == current_user.id
+                )
+            )
+            .distinct()
+        )
 
-    return render_template("sales/sales.html", sales=query.all())
+    sales_data = (
+        query
+        .order_by(Sale.sale_date.desc())
+        .all()
+    )
 
+    return render_template(
+        "sales/sales.html",
+        sales=sales_data
+    )
 
 @api_bp.route("/sales/add", methods=["GET", "POST"], endpoint="add_sale")
 @admin_penjual
@@ -849,10 +1082,14 @@ def get_customer_points(phone):
 @buyer_only
 def catalog():
     products_data = Product.query.filter(
-        Product.stock > 0
+        Product.stock > 0,
+        Product.seller_id.isnot(None)
     ).order_by(Product.name).all()
 
-    return render_template("buyer/catalog.html", products=products_data)
+    return render_template(
+        "buyer/catalog.html",
+        products=products_data
+    )
 
 
 @api_bp.route("/cart/add", methods=["POST"])
@@ -865,6 +1102,14 @@ def cart_add():
 
         if product is None:
             raise ValueError("Produk tidak ditemukan.")
+        
+        if product.seller_id is None:
+            raise ValueError("Produk belum tersedia di marketplace.")
+
+        seller = db.session.get(User, product.seller_id)    
+
+        if seller is None or seller.role != "penjual":
+            raise ValueError("Penjual produk ini tidak valid.")
 
         cart = session.get("buyer_cart", {})
         if not isinstance(cart, dict):
@@ -894,7 +1139,7 @@ def cart_add():
 def buyer_cart():
     cart = session.get("buyer_cart", {})
     try:
-        items, total_price = cart_to_items(cart)
+        items, total_price = cart_to_items(cart,marketplace=True)
     except (ValueError, TypeError):
         items, total_price = [], Decimal("0.00")
 
@@ -920,45 +1165,60 @@ def cart_remove():
     return redirect(url_for("api_bp.buyer_cart"))
 
 
+
 @api_bp.route("/checkout", methods=["GET", "POST"])
 @buyer_only
 def buyer_checkout():
     cart = session.get("buyer_cart", {})
+
     try:
-        items, total_price = cart_to_items(cart)
+        items, total_price = cart_to_items(cart,marketplace=True)
     except (ValueError, TypeError) as error:
         flash(str(error), "warning")
         return redirect(url_for("api_bp.buyer_cart"))
 
     if request.method == "POST":
         try:
-            # Recalculate from DB at the moment checkout is submitted.
-            items, total_price = cart_to_items(session.get("buyer_cart", {}))
+            # Hitung ulang harga dan stok dari database.
+            items, total_price = cart_to_items(
+                session.get("buyer_cart", {}),
+                marketplace=True
+            )
+
             total_pay = money(
                 request.form.get("total_pay"),
                 "Total pembayaran",
             )
 
-            sale = create_sale_transaction(
+            sales_created = create_marketplace_transactions(
                 items=items,
                 total_price=total_price,
                 total_pay=total_pay,
-                cashier_id=None,
                 buyer_id=current_user.id,
-                customer=None,
-                points_used=0,
             )
 
             session.pop("buyer_cart", None)
-            flash("Checkout berhasil.", "success")
-            return redirect(url_for("api_bp.sales_invoice", sale_id=sale.id))
+
+            flash(
+                f"Checkout berhasil. "
+                f"{len(sales_created)} pesanan berhasil dibuat.",
+                "success",
+            )
+
+            return redirect(
+                url_for("api_bp.my_purchases")
+            )
 
         except (ValueError, TypeError, InvalidOperation) as error:
             db.session.rollback()
             flash(str(error), "danger")
+
         except SQLAlchemyError:
             db.session.rollback()
-            flash("Checkout gagal karena kesalahan database.", "danger")
+            flash(
+                "Checkout gagal karena kesalahan database.",
+                "danger",
+            )
 
     return render_template(
         "buyer/checkout.html",
@@ -1088,3 +1348,159 @@ def export_sales_excel():
         download_name="data_penjualan.xlsx",
         as_attachment=True,
     )
+
+
+def create_marketplace_transactions(items, total_price, total_pay, buyer_id):
+    """
+    Membuat satu Sale untuk setiap penjual.
+    Semua Sale dibuat dalam satu database transaction.
+    """
+    total_price = money(total_price, "Total harga")
+    total_pay = money(total_pay, "Total pembayaran")
+
+    if total_pay < total_price:
+        raise ValueError("Pembayaran kurang dari total belanja.")
+
+    try:
+        grouped_items = {}
+
+        # Kelompokkan produk berdasarkan pemiliknya.
+        for item in items:
+            product = item["product"]
+
+            if product.seller_id is None:
+                raise ValueError(
+                    f"Produk {product.name} belum memiliki penjual."
+                )
+
+            seller = db.session.get(User, product.seller_id)
+
+            if seller is None or seller.role != "penjual":
+                raise ValueError(
+                    f"Penjual produk {product.name} tidak valid."
+                )
+
+            grouped_items.setdefault(seller.id, []).append(item)
+
+        if not grouped_items:
+            raise ValueError("Tidak ada produk yang dapat diproses.")
+
+        # Hitung total belanja per penjual.
+        seller_totals = {}
+
+        for seller_id, seller_items in grouped_items.items():
+            seller_totals[seller_id] = sum(
+                (
+                    money(item["subtotal"], "Subtotal")
+                    for item in seller_items
+                ),
+                Decimal("0.00")
+            )
+
+        # Alokasikan kelebihan pembayaran secara proporsional.
+        extra_payment = total_pay - total_price
+        seller_ids = list(grouped_items.keys())
+
+        allocations = {}
+        remaining_extra = extra_payment
+
+        for index, seller_id in enumerate(seller_ids):
+            if index == len(seller_ids) - 1:
+                extra = remaining_extra
+            else:
+                extra = (
+                    extra_payment
+                    * seller_totals[seller_id]
+                    / total_price
+                ).quantize(Decimal("0.01"))
+
+                remaining_extra -= extra
+
+            allocations[seller_id] = (
+                seller_totals[seller_id] + extra
+            )
+
+        # Kunci stok produk dan validasi ulang.
+        locked_products = {}
+
+        for seller_items in grouped_items.values():
+            for item in seller_items:
+                product_id = item["product"].id
+
+                if product_id in locked_products:
+                    continue
+
+                product = (
+                    Product.query
+                    .filter_by(id=product_id)
+                    .with_for_update()
+                    .first()
+                )
+
+                if product is None:
+                    raise ValueError(
+                        "Salah satu produk sudah tidak tersedia."
+                    )
+
+                if product.seller_id != item["product"].seller_id:
+                    raise ValueError(
+                        "Pemilik produk berubah. Silakan ulangi checkout."
+                    )
+
+                locked_products[product_id] = product
+
+        for seller_items in grouped_items.values():
+            for item in seller_items:
+                product = locked_products[item["product"].id]
+
+                if product.stock < item["quantity"]:
+                    raise ValueError(
+                        f"Stok {product.name} tidak mencukupi. "
+                        f"Stok tersedia: {product.stock}."
+                    )
+
+        # Buat satu Sale untuk setiap penjual.
+        created_sales = []
+
+        for seller_id, seller_items in grouped_items.items():
+            seller_total = seller_totals[seller_id]
+            seller_pay = allocations[seller_id]
+
+            sale = Sale(
+                sale_date=datetime.utcnow(),
+                total_price=float(seller_total),
+                total_pay=float(seller_pay),
+                total_return=float(seller_pay - seller_total),
+                user_id=None,
+                buyer_id=buyer_id,
+                customer_id=None,
+                point=0,
+                total_point=0,
+            )
+
+            db.session.add(sale)
+            db.session.flush()
+
+            for item in seller_items:
+                product = locked_products[item["product"].id]
+                quantity = item["quantity"]
+
+                product.stock -= quantity
+
+                db.session.add(DetailSale(
+                    sale_id=sale.id,
+                    product_id=product.id,
+                    amount=quantity,
+                    subtotal=float(item["subtotal"]),
+                ))
+
+            created_sales.append(sale)
+
+        # Semua transaksi disimpan sekaligus.
+        db.session.commit()
+
+        return created_sales
+
+    except Exception:
+        db.session.rollback()
+        raise

@@ -1,8 +1,9 @@
 
 from datetime import datetime
 from sqlalchemy.orm import validates
-from . import db
 from flask_login import UserMixin
+
+from . import db
 
 
 # ==========================================
@@ -25,6 +26,7 @@ class User(db.Model, UserMixin):
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(100), nullable=False, unique=True)
     password = db.Column(db.String(255), nullable=False)
+
     role = db.Column(
         db.String(20),
         nullable=False,
@@ -47,8 +49,19 @@ class User(db.Model, UserMixin):
         lazy=True
     )
 
+    # Produk yang dimiliki oleh penjual
+    products = db.relationship(
+        'Product',
+        back_populates='seller',
+        foreign_keys='Product.seller_id',
+        lazy=True
+    )
+
     @validates('role')
     def validate_role(self, key, value):
+        if not isinstance(value, str):
+            raise ValueError('Role pengguna tidak valid')
+
         value = value.lower().strip()
 
         if value not in self.VALID_ROLES:
@@ -65,13 +78,44 @@ class Product(db.Model):
     __tablename__ = 'products'
 
     id = db.Column(db.Integer, primary_key=True)
-    name = db.Column(db.String(100), nullable=False)
-    price = db.Column(db.Float, nullable=False)
-    stock = db.Column(db.Integer, nullable=False, default=0)
+
+    name = db.Column(
+        db.String(100),
+        nullable=False
+    )
+
+    price = db.Column(
+        db.Float,
+        nullable=False
+    )
+
+    stock = db.Column(
+        db.Integer,
+        nullable=False,
+        default=0
+    )
+
     image = db.Column(db.String(255))
+
+    # Pemilik produk
+    # Nullable sementara untuk mendukung produk lama
+    seller_id = db.Column(
+        db.Integer,
+        db.ForeignKey('users.id'),
+        nullable=True,
+        index=True
+    )
+
     created_at = db.Column(
         db.DateTime,
         default=datetime.utcnow
+    )
+
+    # Relasi ke penjual
+    seller = db.relationship(
+        'User',
+        back_populates='products',
+        foreign_keys=[seller_id]
     )
 
     detail_sales = db.relationship(
@@ -89,9 +133,23 @@ class Customer(db.Model):
     __tablename__ = 'customers'
 
     id = db.Column(db.Integer, primary_key=True)
-    name = db.Column(db.String(100), nullable=False)
-    no_hp = db.Column(db.String(20), nullable=False)
-    point = db.Column(db.Integer, nullable=False, default=0)
+
+    name = db.Column(
+        db.String(100),
+        nullable=False
+    )
+
+    no_hp = db.Column(
+        db.String(20),
+        nullable=False
+    )
+
+    point = db.Column(
+        db.Integer,
+        nullable=False,
+        default=0
+    )
+
     created_at = db.Column(
         db.DateTime,
         default=datetime.utcnow
@@ -143,22 +201,33 @@ class Sale(db.Model):
         nullable=True
     )
 
-    # Penjual/kasir. NULL jika checkout mandiri.
+    # Kasir yang melayani transaksi POS.
+    # NULL jika checkout mandiri.
     user_id = db.Column(
         db.Integer,
         db.ForeignKey('users.id'),
         nullable=True
     )
 
-    # Akun pembeli. NULL jika transaksi non-member.
+    # Akun pembeli marketplace.
+    # NULL jika transaksi POS non-member.
     buyer_id = db.Column(
         db.Integer,
         db.ForeignKey('users.id'),
         nullable=True
     )
 
-    point = db.Column(db.Integer, nullable=False, default=0)
-    total_point = db.Column(db.Integer, nullable=False, default=0)
+    point = db.Column(
+        db.Integer,
+        nullable=False,
+        default=0
+    )
+
+    total_point = db.Column(
+        db.Integer,
+        nullable=False,
+        default=0
+    )
 
     user = db.relationship(
         'User',
@@ -206,8 +275,15 @@ class DetailSale(db.Model):
         nullable=False
     )
 
-    amount = db.Column(db.Integer, nullable=False)
-    subtotal = db.Column(db.Float, nullable=False)
+    amount = db.Column(
+        db.Integer,
+        nullable=False
+    )
+
+    subtotal = db.Column(
+        db.Float,
+        nullable=False
+    )
 
     sale = db.relationship(
         'Sale',

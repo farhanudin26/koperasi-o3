@@ -1,7 +1,6 @@
-
 {% extends "base.html" %}
 
-{% block title %}Riwayat Pembelian - KOPERASI O{% endblock %}
+{% block title %}Riwayat Pembelian - kOPERASI O<sup>3</sup>{% endblock %}
 
 {% block page_heading %}Riwayat Pembelian{% endblock %}
 {% block page_subheading %}Lihat daftar transaksi dan pembelian yang pernah kamu lakukan.{% endblock %}
@@ -114,8 +113,7 @@
             </p>
         </div>
 
-        <a href="{{ url_for('api_bp.catalog') }}"
-           class="btn btn-primary btn-sm">
+        <a href="{{ url_for('api_bp.catalog') }}" class="btn btn-primary btn-sm">
             <i class="bi bi-bag-plus me-1"></i>
             Belanja
         </a>
@@ -147,10 +145,10 @@
                     </td>
 
                     <td>
-                        {% if purchase.created_at %}
-                            {{ purchase.created_at.strftime('%d-%m-%Y %H:%M') }}
+                        {% if purchase.sale_date %}
+                        {{ purchase.sale_date.strftime('%d-%m-%Y %H:%M') }}
                         {% else %}
-                            -
+                        -
                         {% endif %}
                     </td>
 
@@ -159,8 +157,7 @@
                     </td>
 
                     <td>
-                        <a href="{{ url_for('api_bp.sales_invoice', sale_id=purchase.id) }}"
-                           class="btn-invoice">
+                        <a href="{{ url_for('api_bp.sales_invoice', sale_id=purchase.id) }}" class="btn-invoice">
                             <i class="bi bi-receipt"></i>
                             Lihat Invoice
                         </a>

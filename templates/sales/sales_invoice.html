@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Invoice #{{ sale.id }} - KOPERASI O{% endblock %}
+{% block title %}Invoice #{{ sale.id }} - kOPERASI O<sup>3</sup>{% endblock %}
 {% block page_heading %}Invoice Penjualan{% endblock %}
 {% block page_subheading %}Detail bukti transaksi penjualan{% endblock %}
 
@@ -267,7 +267,7 @@
                     </div>
 
                     <div>
-                        <h4 class="fw-bold mb-1">KOPERASI O</h4>
+                        <h4 class="fw-bold mb-1">kOPERASI O<sup>3</sup></h4>
                         <p class="text-muted mb-0 small">
                             Bukti Transaksi Penjualan
                         </p>
@@ -342,10 +342,10 @@
                             {{ sale.sale_date.strftime('%d %B %Y') if sale.sale_date else '-' }}
                         </p>
 
-                        <p>
-                            <strong>Kasir:</strong>
-                            {{ sale.user.name if sale.user and sale.user.name else '-' }}
-                        </p>
+<p>
+    <strong>Kasir:</strong>
+    {{ sale.user.name if sale.user and sale.user.name else 'Checkout Mandiri' }}
+</p>
 
                         <p>
                             <strong>Status:</strong>
@@ -454,7 +454,7 @@
                         <div class="payment-row">
                             <span>Kasir</span>
                             <strong>
-                                {{ sale.user.name if sale.user and sale.user.name else '-' }}
+                                {{ sale.user.name if sale.user and sale.user.name else 'Checkout Mandiri' }}
                             </strong>
                         </div>
 

@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Invoice #{{ sale.id }} - KOPERASI O</title>
+    <title>Invoice #{{ sale.id }} - kOPERASI O<sup>3</sup></title>
 
     <style>
         @page {
@@ -312,7 +312,7 @@
         <table class="header-table">
             <tr>
                 <td>
-                    <h1 class="brand">KOPERASI O</h1>
+                    <h1 class="brand">kOPERASI O<sup>3</sup></h1>
                     <div class="brand-subtitle">
                         Sistem Informasi Penjualan
                     </div>
@@ -330,7 +330,7 @@
     <!-- JUDUL -->
     <div class="invoice-title">
         <h2>INVOICE PENJUALAN</h2>
-        <p>Bukti transaksi resmi KOPERASI O</p>
+        <p>Bukti transaksi resmi kOPERASI O<sup>3</sup></p>
     </div>
 
     <!-- INFORMASI TRANSAKSI DAN PELANGGAN -->
@@ -355,7 +355,7 @@
                 <div class="info-row">
                     <span class="info-label">Kasir</span>
                     <span class="info-value">
-                        {{ sale.user.name if sale.user and sale.user.name else '-' }}
+                        {{ sale.user.name if sale.user and sale.user.name else 'Checkout Mandiri' }}
                     </span>
                 </div>
 
@@ -553,7 +553,7 @@
     </div>
 
     <div class="footer">
-        Invoice ini dibuat secara otomatis oleh sistem KOPERASI O.<br>
+        Invoice ini dibuat secara otomatis oleh sistem kOPERASI O<sup>3</sup>.<br>
         Simpan dokumen ini sebagai bukti transaksi yang sah.
     </div>
 

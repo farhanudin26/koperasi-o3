@@ -1,10 +1,11 @@
 
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard | KOPERASI O</title>
+    <title>Dashboard | kOPERASI O3</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
@@ -24,9 +25,7 @@
             --sidebar-width: 255px;
         }
 
-        * {
-            box-sizing: border-box;
-        }
+        * { box-sizing: border-box; }
 
         body {
             margin: 0;
@@ -36,7 +35,6 @@
         }
 
         /* SIDEBAR */
-
         .sidebar {
             position: fixed;
             top: 0;
@@ -50,6 +48,23 @@
             display: flex;
             flex-direction: column;
             transition: .3s;
+        }
+
+        .brand-icon {
+            width: 42px;
+            height: 42px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            border-radius: 8px;
+            background: transparent;
+        }
+
+        .sidebar-logo {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
         }
 
         .sidebar-brand {
@@ -87,9 +102,7 @@
             margin: 0;
         }
 
-        .sidebar-menu li {
-            margin-bottom: 7px;
-        }
+        .sidebar-menu li { margin-bottom: 7px; }
 
         .sidebar-menu a {
             display: flex;
@@ -117,9 +130,7 @@
             transform: translateX(3px);
         }
 
-        .sidebar-bottom {
-            margin-top: auto;
-        }
+        .sidebar-bottom { margin-top: auto; }
 
         .sidebar-profile {
             padding: 15px 12px;
@@ -145,9 +156,7 @@
             font-weight: 700;
         }
 
-        .profile-detail {
-            min-width: 0;
-        }
+        .profile-detail { min-width: 0; }
 
         .profile-detail strong {
             display: block;
@@ -164,7 +173,6 @@
         }
 
         /* MAIN CONTENT */
-
         .main-content {
             margin-left: var(--sidebar-width);
             padding: 32px 38px;
@@ -219,7 +227,6 @@
         }
 
         /* WELCOME */
-
         .welcome-banner {
             position: relative;
             overflow: hidden;
@@ -274,7 +281,6 @@
         }
 
         /* SECTION */
-
         .section-heading {
             display: flex;
             justify-content: space-between;
@@ -294,10 +300,9 @@
         }
 
         /* STAT CARDS */
-
         .stats-grid {
             display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
+            grid-template-columns: repeat(3,minmax(0,1fr));
             gap: 18px;
             margin-bottom: 25px;
         }
@@ -333,35 +338,12 @@
             font-size: 20px;
         }
 
-        .icon-purple {
-            background: #eeedff;
-            color: #6257e8;
-        }
-
-        .icon-blue {
-            background: #e8f3ff;
-            color: #2785e8;
-        }
-
-        .icon-green {
-            background: #e8f9f0;
-            color: #20a66a;
-        }
-
-        .icon-orange {
-            background: #fff3e7;
-            color: #f39b35;
-        }
-
-        .icon-pink {
-            background: #fff0f5;
-            color: #e85d91;
-        }
-
-        .icon-cyan {
-            background: #e6faff;
-            color: #13a3c7;
-        }
+        .icon-purple { background: #eeedff; color: #6257e8; }
+        .icon-blue { background: #e8f3ff; color: #2785e8; }
+        .icon-green { background: #e8f9f0; color: #20a66a; }
+        .icon-orange { background: #fff3e7; color: #f39b35; }
+        .icon-pink { background: #fff0f5; color: #e85d91; }
+        .icon-cyan { background: #e6faff; color: #13a3c7; }
 
         .stat-card small {
             font-size: 10px;
@@ -376,7 +358,6 @@
         }
 
         /* CHARTS */
-
         .charts-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -410,10 +391,9 @@
         }
 
         /* QUICK LINKS */
-
         .quick-grid {
             display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
+            grid-template-columns: repeat(3,minmax(0,1fr));
             gap: 18px;
         }
 
@@ -474,92 +454,6 @@
             color: #a0a7b8;
         }
 
-        /* RESPONSIVE */
-
-        @media (max-width: 1100px) {
-            .main-content {
-                padding: 28px 25px;
-            }
-
-            .stats-grid {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-            }
-
-            .charts-grid {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        @media (max-width: 768px) {
-            .sidebar {
-                transform: translateX(-100%);
-            }
-
-            .sidebar.show {
-                transform: translateX(0);
-            }
-
-            .main-content {
-                margin-left: 0;
-                padding: 22px 17px;
-            }
-
-            .mobile-toggle {
-                display: flex;
-                align-items: center;
-                justify-content: center;
-            }
-
-            .topbar {
-                margin-bottom: 25px;
-            }
-
-            .topbar-date {
-                display: none;
-            }
-
-            .welcome-banner {
-                padding: 25px;
-            }
-
-            .welcome-banner h2 {
-                font-size: 19px;
-            }
-
-            .stats-grid,
-            .quick-grid {
-                grid-template-columns: 1fr 1fr;
-                gap: 12px;
-            }
-
-            .stat-card {
-                padding: 17px;
-            }
-
-            .stat-card h3 {
-                font-size: 20px;
-            }
-
-            .chart-card {
-                padding: 17px;
-            }
-
-            .chart-area {
-                height: 250px;
-            }
-        }
-
-        @media (max-width: 420px) {
-            .stats-grid,
-            .quick-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .welcome-banner h2 {
-                font-size: 17px;
-            }
-        }
-
         .sidebar-overlay {
             display: none;
             position: fixed;
@@ -568,8 +462,40 @@
             z-index: 999;
         }
 
-        .sidebar-overlay.show {
-            display: block;
+        .sidebar-overlay.show { display: block; }
+
+        @media (max-width: 1100px) {
+            .main-content { padding: 28px 25px; }
+            .stats-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+            .charts-grid { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.show { transform: translateX(0); }
+            .main-content { margin-left: 0; padding: 22px 17px; }
+            .mobile-toggle {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+            .topbar { margin-bottom: 25px; }
+            .topbar-date { display: none; }
+            .welcome-banner { padding: 25px; }
+            .welcome-banner h2 { font-size: 19px; }
+            .stats-grid, .quick-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 12px;
+            }
+            .stat-card { padding: 17px; }
+            .stat-card h3 { font-size: 20px; }
+            .chart-card { padding: 17px; }
+            .chart-area { height: 250px; }
+        }
+
+        @media (max-width: 420px) {
+            .stats-grid, .quick-grid { grid-template-columns: 1fr; }
+            .welcome-banner h2 { font-size: 17px; }
         }
     </style>
 </head>
@@ -581,7 +507,11 @@
 
         <div class="sidebar-brand">
             <div class="brand-icon">
-                <i class="bi bi-shop"></i>
+                <img
+                    src="{{ url_for('static', filename='images/koperasi-o3-logo.jpeg') }}"
+                    alt="Logo kOPERASI O3"
+                    class="sidebar-logo"
+                >
             </div>
             <span>KOPERASI O<sup>3</sup></span>
         </div>
@@ -591,54 +521,61 @@
         <ul class="sidebar-menu">
 
             <li>
-                <a href="{{ url_for('dashboard') }}" class="active">
+                <a href="{{ url_for('dashboard') }}"
+                   class="{% if request.endpoint == 'dashboard' %}active{% endif %}">
                     <i class="bi bi-grid-1x2-fill"></i>
                     Dashboard
                 </a>
             </li>
 
-            {% if current_user.role in ['admin', 'penjual'] %}
+            {% if current_user.is_authenticated and current_user.role == 'admin' %}
             <li>
-                <a href="{{ url_for('api_bp.products') }}">
-                    <i class="bi bi-box-seam"></i>
-                    Products
-                </a>
-            </li>
-
-            <li>
-                <a href="{{ url_for('api_bp.sales') }}">
-                    <i class="bi bi-receipt"></i>
-                    Sales
-                </a>
-            </li>
-            {% endif %}
-
-            {% if current_user.role == 'admin' %}
-            <li>
-                <a href="{{ url_for('api_bp.users') }}">
+                <a href="{{ url_for('api_bp.users') }}"
+                   class="{% if request.endpoint == 'api_bp.users' %}active{% endif %}">
                     <i class="bi bi-people"></i>
                     Users
                 </a>
             </li>
             {% endif %}
 
-            {% if current_user.role == 'pembeli' %}
+            {% if current_user.is_authenticated and current_user.role in ['admin', 'penjual'] %}
             <li>
-                <a href="{{ url_for('api_bp.catalog') }}">
+                <a href="{{ url_for('api_bp.products') }}"
+                   class="{% if request.endpoint == 'api_bp.products' %}active{% endif %}">
+                    <i class="bi bi-box-seam"></i>
+                    Products
+                </a>
+            </li>
+
+            <li>
+                <a href="{{ url_for('api_bp.sales') }}"
+                   class="{% if request.endpoint == 'api_bp.sales' %}active{% endif %}">
+                    <i class="bi bi-receipt"></i>
+                    Sales
+                </a>
+            </li>
+            {% endif %}
+
+            {% if current_user.is_authenticated and current_user.role == 'pembeli' %}
+            <li>
+                <a href="{{ url_for('api_bp.catalog') }}"
+                   class="{% if request.endpoint == 'api_bp.catalog' %}active{% endif %}">
                     <i class="bi bi-bag"></i>
                     Katalog Produk
                 </a>
             </li>
 
             <li>
-                <a href="{{ url_for('api_bp.buyer_cart') }}">
+                <a href="{{ url_for('api_bp.buyer_cart') }}"
+                   class="{% if request.endpoint in ['api_bp.buyer_cart', 'api_bp.cart_remove'] %}active{% endif %}">
                     <i class="bi bi-cart3"></i>
                     Keranjang
                 </a>
             </li>
 
             <li>
-                <a href="{{ url_for('api_bp.my_purchases') }}">
+                <a href="{{ url_for('api_bp.my_purchases') }}"
+                   class="{% if request.endpoint == 'api_bp.my_purchases' %}active{% endif %}">
                     <i class="bi bi-clock-history"></i>
                     Pembelian Saya
                 </a>
@@ -647,8 +584,10 @@
 
         </ul>
 
+        <!-- PROFILE DAN LOGOUT -->
         <div class="sidebar-bottom">
 
+            {% if current_user.is_authenticated %}
             <div class="sidebar-profile">
                 <div class="profile-avatar">
                     {{ current_user.name[:1]|upper }}
@@ -659,6 +598,7 @@
                     <small>{{ current_user.role }}</small>
                 </div>
             </div>
+            {% endif %}
 
             <ul class="sidebar-menu">
                 <li>
@@ -679,15 +619,14 @@
 
         <!-- TOPBAR -->
         <div class="topbar">
-
             <div class="topbar-left">
-                <button class="mobile-toggle" id="menuToggle" type="button">
+                <button class="mobile-toggle" id="menuToggle" type="button" aria-label="Buka menu">
                     <i class="bi bi-list"></i>
                 </button>
 
                 <div>
                     <h5>Dashboard</h5>
-                    <p>Ringkasan aktivitas KOPERASI O</p>
+                    <p>Ringkasan aktivitas kOPERASI O<sup>3</sup></p>
                 </div>
             </div>
 
@@ -695,24 +634,23 @@
                 <i class="bi bi-calendar3 me-2"></i>
                 <span id="currentDate">Memuat tanggal...</span>
             </div>
-
         </div>
 
         <!-- WELCOME BANNER -->
         <section class="welcome-banner">
+
             <span class="welcome-tag">
                 {% if current_user.role == 'admin' %}
                     Administrator
                 {% elif current_user.role == 'penjual' %}
                     Seller Dashboard
-                {% else %}
+                {% elif current_user.role == 'pembeli' %}
                     Buyer Dashboard
                 {% endif %}
             </span>
 
             <h2>
-                Selamat Datang,
-                {{ current_user.name }}!
+                Selamat Datang, {{ current_user.name }}!
                 <span>👋</span>
             </h2>
 
@@ -722,10 +660,10 @@
                     stok, dan pengguna melalui dashboard administrator.
                 {% elif current_user.role == 'penjual' %}
                     Selamat bekerja! Kelola produk, layani transaksi,
-                    dan pantau aktivitas penjualan hari ini.
+                    dan pantau aktivitas penjualan toko Anda.
                 {% elif current_user.role == 'pembeli' %}
                     Selamat berbelanja! Temukan produk favoritmu dan
-                    lakukan pembelian dengan mudah melalui KOPERASI O.
+                    lakukan pembelian dengan mudah melalui kOPERASI O<sup>3</sup>.
                 {% endif %}
             </p>
         </section>
@@ -733,474 +671,572 @@
         <!-- ADMIN DASHBOARD -->
         {% if current_user.role == 'admin' %}
 
-            <div class="section-heading">
-                <h5>Statistik Penjualan</h5>
-                <span>Data berdasarkan aktivitas transaksi</span>
-            </div>
+        <div class="section-heading">
+            <h5>Statistik Penjualan</h5>
+            <span>Data berdasarkan aktivitas transaksi</span>
+        </div>
 
-            <div class="charts-grid">
+        <div class="charts-grid">
 
-                <div class="chart-card">
-                    <div class="chart-title">Statistik Penjualan Produk</div>
-                    <div class="chart-subtitle">
-                        Perbandingan jumlah produk yang terjual
-                    </div>
-
-                    <div class="chart-area">
-                        <canvas id="pieChart"></canvas>
-                    </div>
-                    <div id="pieMessage" class="loading-text text-center mt-2">
-                        Memuat data penjualan...
-                    </div>
+            <div class="chart-card">
+                <div class="chart-title">Statistik Penjualan Produk</div>
+                <div class="chart-subtitle">
+                    Perbandingan jumlah produk yang terjual
                 </div>
 
-                <div class="chart-card">
-                    <div class="chart-title">Produk Terjual per Hari</div>
-                    <div class="chart-subtitle">
-                        Ringkasan penjualan dalam lima hari terakhir
-                    </div>
-
-                    <div class="chart-area">
-                        <canvas id="stockBarChart"></canvas>
-                    </div>
-                    <div id="barMessage" class="loading-text text-center mt-2">
-                        Memuat data penjualan...
-                    </div>
+                <div class="chart-area">
+                    <canvas id="pieChart"></canvas>
                 </div>
 
+                <div id="pieMessage" class="loading-text text-center mt-2">
+                    Memuat data penjualan...
+                </div>
             </div>
 
-            <div class="section-heading">
-                <h5>Akses Cepat</h5>
-                <span>Kelola sistem dengan mudah</span>
+            <div class="chart-card">
+                <div class="chart-title">Produk Terjual per Hari</div>
+                <div class="chart-subtitle">
+                    Ringkasan penjualan dalam lima hari terakhir
+                </div>
+
+                <div class="chart-area">
+                    <canvas id="stockBarChart"></canvas>
+                </div>
+
+                <div id="barMessage" class="loading-text text-center mt-2">
+                    Memuat data penjualan...
+                </div>
             </div>
 
-            <div class="quick-grid">
+        </div>
 
-                <a href="{{ url_for('api_bp.products') }}" class="quick-card">
-                    <div class="quick-icon">
-                        <i class="bi bi-box-seam"></i>
-                    </div>
-                    <div>
-                        <strong>Kelola Produk</strong>
-                        <small>Atur produk dan stok</small>
-                    </div>
-                </a>
+        <div class="section-heading">
+            <h5>Akses Cepat</h5>
+            <span>Kelola sistem dengan mudah</span>
+        </div>
 
-                <a href="{{ url_for('api_bp.sales') }}" class="quick-card">
-                    <div class="quick-icon">
-                        <i class="bi bi-receipt"></i>
-                    </div>
-                    <div>
-                        <strong>Data Penjualan</strong>
-                        <small>Lihat transaksi</small>
-                    </div>
-                </a>
+        <div class="quick-grid">
 
-                <a href="{{ url_for('api_bp.users') }}" class="quick-card">
-                    <div class="quick-icon">
-                        <i class="bi bi-people"></i>
-                    </div>
-                    <div>
-                        <strong>Kelola Pengguna</strong>
-                        <small>Atur akun pengguna</small>
-                    </div>
-                </a>
+            <a href="{{ url_for('api_bp.products') }}" class="quick-card">
+                <div class="quick-icon">
+                    <i class="bi bi-box-seam"></i>
+                </div>
+                <div>
+                    <strong>Kelola Produk</strong>
+                    <small>Atur produk dan stok</small>
+                </div>
+            </a>
 
-            </div>
+            <a href="{{ url_for('api_bp.sales') }}" class="quick-card">
+                <div class="quick-icon">
+                    <i class="bi bi-receipt"></i>
+                </div>
+                <div>
+                    <strong>Data Penjualan</strong>
+                    <small>Lihat transaksi</small>
+                </div>
+            </a>
+
+            <a href="{{ url_for('api_bp.users') }}" class="quick-card">
+                <div class="quick-icon">
+                    <i class="bi bi-people"></i>
+                </div>
+                <div>
+                    <strong>Kelola Pengguna</strong>
+                    <small>Atur akun pengguna</small>
+                </div>
+            </a>
+
+        </div>
 
         <!-- PENJUAL DASHBOARD -->
         {% elif current_user.role == 'penjual' %}
 
-            <div class="section-heading">
-                <h5>Aktivitas Hari Ini</h5>
-                <span id="sellerDate">
-                    {{ current_date if current_date else 'Hari ini' }}
-                </span>
-            </div>
+        <div class="section-heading">
+            <h5>Aktivitas Hari Ini</h5>
+            <span id="sellerDate">Hari ini</span>
+        </div>
 
-            <div class="stats-grid">
+        <div class="stats-grid">
 
-                <div class="stat-card">
-                    <div class="stat-top">
-                        <div>
-                            <small>Total Produk Terjual</small>
-                        </div>
-                        <div class="stat-icon icon-purple">
-                            <i class="bi bi-boxes"></i>
-                        </div>
-                    </div>
-                    <h3 id="totalSoldToday">0</h3>
-                    <small>Unit terjual hari ini</small>
-                </div>
-
-                <div class="stat-card">
-                    <div class="stat-top">
-                        <div>
-                            <small>Transaksi Member</small>
-                        </div>
-                        <div class="stat-icon icon-green">
-                            <i class="bi bi-person-check"></i>
-                        </div>
-                    </div>
-                    <h3 id="memberTransaction">0</h3>
-                    <small>Transaksi pelanggan member</small>
-                </div>
-
-                <div class="stat-card">
-                    <div class="stat-top">
-                        <div>
-                            <small>Transaksi Non-Member</small>
-                        </div>
-                        <div class="stat-icon icon-orange">
-                            <i class="bi bi-person"></i>
-                        </div>
-                    </div>
-                    <h3 id="nonMemberTransaction">0</h3>
-                    <small>Transaksi pelanggan umum</small>
-                </div>
-
-            </div>
-
-            <div class="section-heading">
-                <h5>Akses Cepat</h5>
-                <span>Menu operasional penjual</span>
-            </div>
-
-            <div class="quick-grid">
-
-                <a href="{{ url_for('api_bp.products') }}" class="quick-card">
-                    <div class="quick-icon">
-                        <i class="bi bi-box-seam"></i>
-                    </div>
+            <div class="stat-card">
+                <div class="stat-top">
                     <div>
-                        <strong>Produk</strong>
-                        <small>Lihat daftar produk</small>
+                        <small>Total Produk Terjual</small>
                     </div>
-                </a>
-
-                <a href="{{ url_for('api_bp.sales') }}" class="quick-card">
-                    <div class="quick-icon">
-                        <i class="bi bi-cart-check"></i>
+                    <div class="stat-icon icon-purple">
+                        <i class="bi bi-boxes"></i>
                     </div>
-                    <div>
-                        <strong>Transaksi Penjualan</strong>
-                        <small>Kelola transaksi pelanggan</small>
-                    </div>
-                </a>
-
+                </div>
+                <h3 id="totalSoldToday">0</h3>
+                <small>Unit terjual hari ini</small>
             </div>
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div>
+                        <small>Total Transaksi</small>
+                    </div>
+                    <div class="stat-icon icon-green">
+                        <i class="bi bi-receipt"></i>
+                    </div>
+                </div>
+                <h3 id="totalTransactions">0</h3>
+                <small>Transaksi POS dan marketplace</small>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div>
+                        <small>Status Data</small>
+                    </div>
+                    <div class="stat-icon icon-blue">
+                        <i class="bi bi-activity"></i>
+                    </div>
+                </div>
+                <h3 id="sellerDataStatus">...</h3>
+                <small id="sellerDataMessage">Menunggu respons API</small>
+            </div>
+
+        </div>
+
+        <div class="section-heading">
+            <h5>Akses Cepat</h5>
+            <span>Menu operasional penjual</span>
+        </div>
+
+        <div class="quick-grid">
+
+            <a href="{{ url_for('api_bp.products') }}" class="quick-card">
+                <div class="quick-icon">
+                    <i class="bi bi-box-seam"></i>
+                </div>
+                <div>
+                    <strong>Produk Saya</strong>
+                    <small>Lihat dan kelola produk toko</small>
+                </div>
+            </a>
+
+            <a href="{{ url_for('api_bp.sales') }}" class="quick-card">
+                <div class="quick-icon">
+                    <i class="bi bi-cart-check"></i>
+                </div>
+                <div>
+                    <strong>Transaksi Penjualan</strong>
+                    <small>Lihat transaksi POS dan marketplace</small>
+                </div>
+            </a>
+
+        </div>
 
         <!-- PEMBELI DASHBOARD -->
         {% elif current_user.role == 'pembeli' %}
 
-            <div class="section-heading">
-                <h5>Mulai Berbelanja</h5>
-                <span>Semua kebutuhan belanja dalam satu tempat</span>
-            </div>
+        <div class="section-heading">
+            <h5>Mulai Berbelanja</h5>
+            <span>Semua kebutuhan belanja dalam satu tempat</span>
+        </div>
 
-            <div class="quick-grid">
+        <div class="quick-grid">
 
-                <a href="{{ url_for('api_bp.catalog') }}" class="quick-card">
-                    <div class="quick-icon">
-                        <i class="bi bi-bag"></i>
-                    </div>
-                    <div>
-                        <strong>Katalog Produk</strong>
-                        <small>Lihat dan pilih produk</small>
-                    </div>
-                </a>
+            <a href="{{ url_for('api_bp.catalog') }}" class="quick-card">
+                <div class="quick-icon">
+                    <i class="bi bi-bag"></i>
+                </div>
+                <div>
+                    <strong>Katalog Produk</strong>
+                    <small>Lihat dan pilih produk</small>
+                </div>
+            </a>
 
-                <a href="{{ url_for('api_bp.buyer_cart') }}" class="quick-card">
-                    <div class="quick-icon">
-                        <i class="bi bi-cart3"></i>
-                    </div>
-                    <div>
-                        <strong>Keranjang Belanja</strong>
-                        <small>Lihat produk pilihanmu</small>
-                    </div>
-                </a>
+            <a href="{{ url_for('api_bp.buyer_cart') }}" class="quick-card">
+                <div class="quick-icon">
+                    <i class="bi bi-cart3"></i>
+                </div>
+                <div>
+                    <strong>Keranjang Belanja</strong>
+                    <small>Lihat produk pilihanmu</small>
+                </div>
+            </a>
 
-                <a href="{{ url_for('api_bp.my_purchases') }}" class="quick-card">
-                    <div class="quick-icon">
-                        <i class="bi bi-clock-history"></i>
-                    </div>
-                    <div>
-                        <strong>Riwayat Pembelian</strong>
-                        <small>Lihat transaksi sebelumnya</small>
-                    </div>
-                </a>
+            <a href="{{ url_for('api_bp.my_purchases') }}" class="quick-card">
+                <div class="quick-icon">
+                    <i class="bi bi-clock-history"></i>
+                </div>
+                <div>
+                    <strong>Riwayat Pembelian</strong>
+                    <small>Lihat transaksi sebelumnya</small>
+                </div>
+            </a>
 
-            </div>
+        </div>
 
         {% endif %}
 
         <div class="footer">
-            &copy; <span id="year"></span> KOPERASI O. All Rights Reserved.
+            &copy; <span id="year"></span> kOPERASI O<sup>3</sup>. All Rights Reserved.
         </div>
 
     </main>
 
     <script>
-        // Tanggal dan tahun
-        const now = new Date();
+        document.addEventListener('DOMContentLoaded', function () {
 
-        document.getElementById('currentDate').textContent =
-            now.toLocaleDateString('id-ID', {
-                weekday: 'long',
-                day: 'numeric',
-                month: 'long',
-                year: 'numeric'
-            });
+            // ==========================================
+            // TANGGAL DAN TAHUN
+            // ==========================================
 
-        document.getElementById('year').textContent = now.getFullYear();
+            const now = new Date();
 
-        // Sidebar mobile
-        const sidebar = document.getElementById('sidebar');
-        const overlay = document.getElementById('sidebarOverlay');
+            document.getElementById('currentDate').textContent =
+                now.toLocaleDateString('id-ID', {
+                    weekday: 'long',
+                    day: 'numeric',
+                    month: 'long',
+                    year: 'numeric'
+                });
 
-        document.getElementById('menuToggle').addEventListener('click', function () {
-            sidebar.classList.toggle('show');
-            overlay.classList.toggle('show');
-        });
+            document.getElementById('year').textContent =
+                now.getFullYear();
 
-        overlay.addEventListener('click', function () {
-            sidebar.classList.remove('show');
-            overlay.classList.remove('show');
-        });
+            const sellerDate = document.getElementById('sellerDate');
 
-        // Format angka
-        function formatNumber(value) {
-            return Number(value || 0).toLocaleString('id-ID');
-        }
+            if (sellerDate) {
+                sellerDate.textContent = now.toLocaleDateString('id-ID', {
+                    weekday: 'long',
+                    day: 'numeric',
+                    month: 'long',
+                    year: 'numeric'
+                });
+            }
 
-        // ADMIN: PIE CHART
-        {% if current_user.role == 'admin' %}
+            // ==========================================
+            // SIDEBAR MOBILE
+            // ==========================================
 
-        Chart.register(ChartDataLabels);
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            const menuToggle = document.getElementById('menuToggle');
 
-        fetch("{{ url_for('api_bp.pie_chart_data') }}")
-            .then(response => {
-                if (!response.ok) throw new Error('Gagal mengambil data');
-                return response.json();
-            })
-            .then(data => {
-                const products = Array.isArray(data) ? data : (data.products || []);
+            if (menuToggle) {
+                menuToggle.addEventListener('click', function () {
+                    sidebar.classList.toggle('show');
+                    overlay.classList.toggle('show');
+                });
+            }
 
-                const labels = products.map(item => item.name);
-                const values = products.map(item => Number(item.sales || 0));
+            if (overlay) {
+                overlay.addEventListener('click', function () {
+                    sidebar.classList.remove('show');
+                    overlay.classList.remove('show');
+                });
+            }
 
-                const message = document.getElementById('pieMessage');
+            // ==========================================
+            // HELPER
+            // ==========================================
 
-                if (products.length === 0) {
-                    message.textContent = 'Belum ada data penjualan produk.';
-                    return;
+            function formatNumber(value) {
+                return Number(value || 0).toLocaleString('id-ID');
+            }
+
+            async function fetchJson(url) {
+                const response = await fetch(url, {
+                    method: 'GET',
+                    headers: {
+                        'Accept': 'application/json'
+                    },
+                    credentials: 'same-origin'
+                });
+
+                if (!response.ok) {
+                    throw new Error('HTTP ' + response.status);
                 }
 
-                message.textContent = '';
+                return await response.json();
+            }
 
-                new Chart(document.getElementById('pieChart'), {
-                    type: 'doughnut',
-                    data: {
-                        labels: labels,
-                        datasets: [{
-                            data: values,
-                            backgroundColor: [
-                                '#4f46e5',
-                                '#2563eb',
-                                '#16a36a',
-                                '#f59e0b',
-                                '#e85d91',
-                                '#06b6d4',
-                                '#8b5cf6',
-                                '#f97316',
-                                '#64748b',
-                                '#14b8a6'
-                            ],
-                            borderWidth: 3,
-                            borderColor: '#ffffff',
-                            hoverOffset: 8
-                        }]
-                    },
-                    options: {
-                        maintainAspectRatio: false,
-                        responsive: true,
-                        cutout: '55%',
-                        plugins: {
-                            legend: {
-                                position: 'bottom',
-                                labels: {
-                                    usePointStyle: true,
-                                    pointStyle: 'circle',
-                                    padding: 17,
-                                    font: {
-                                        family: 'Poppins',
-                                        size: 10
+            // ==========================================
+            // ADMIN: PIE CHART
+            // ==========================================
+
+            {% if current_user.role == 'admin' %}
+
+            if (typeof Chart !== 'undefined') {
+
+                if (typeof ChartDataLabels !== 'undefined') {
+                    Chart.register(ChartDataLabels);
+                }
+
+                fetchJson("{{ url_for('api_bp.pie_chart_data') }}")
+                    .then(function (data) {
+
+                        const products = Array.isArray(data)
+                            ? data
+                            : (data.products || []);
+
+                        const labels = products.map(function (item) {
+                            return item.name;
+                        });
+
+                        const values = products.map(function (item) {
+                            return Number(item.sales || 0);
+                        });
+
+                        const message = document.getElementById('pieMessage');
+
+                        if (products.length === 0) {
+                            message.textContent = 'Belum ada data penjualan produk.';
+                            return;
+                        }
+
+                        const totalSales = values.reduce(function (a, b) {
+                            return a + b;
+                        }, 0);
+
+                        if (totalSales <= 0) {
+                            message.textContent = 'Belum ada produk yang terjual.';
+                            return;
+                        }
+
+                        message.textContent = '';
+
+                        new Chart(document.getElementById('pieChart'), {
+                            type: 'doughnut',
+                            data: {
+                                labels: labels,
+                                datasets: [{
+                                    data: values,
+                                    backgroundColor: [
+                                        '#4f46e5',
+                                        '#2563eb',
+                                        '#16a36a',
+                                        '#f59e0b',
+                                        '#e85d91',
+                                        '#06b6d4',
+                                        '#8b5cf6',
+                                        '#f97316',
+                                        '#64748b',
+                                        '#14b8a6'
+                                    ],
+                                    borderWidth: 3,
+                                    borderColor: '#ffffff',
+                                    hoverOffset: 8
+                                }]
+                            },
+                            options: {
+                                maintainAspectRatio: false,
+                                responsive: true,
+                                cutout: '55%',
+                                plugins: {
+                                    legend: {
+                                        position: 'bottom',
+                                        labels: {
+                                            usePointStyle: true,
+                                            pointStyle: 'circle',
+                                            padding: 17,
+                                            font: {
+                                                family: 'Poppins',
+                                                size: 10
+                                            }
+                                        }
+                                    },
+                                    datalabels: {
+                                        display: typeof ChartDataLabels !== 'undefined',
+                                        color: '#fff',
+                                        font: {
+                                            weight: 'bold',
+                                            size: 10
+                                        },
+                                        formatter: function (value, context) {
+                                            const total = context.chart.data.datasets[0].data.reduce(
+                                                function (a, b) {
+                                                    return a + b;
+                                                }, 0
+                                            );
+
+                                            if (!total) return '';
+
+                                            return (value * 100 / total).toFixed(1) + '%';
+                                        }
                                     }
                                 }
-                            },
-                            datalabels: {
-                                color: '#fff',
-                                font: {
-                                    weight: 'bold',
-                                    size: 10
-                                },
-                                formatter: (value, context) => {
-                                    const total = context.chart.data.datasets[0].data
-                                        .reduce((a, b) => a + b, 0);
-
-                                    if (!total) return '';
-
-                                    return (value * 100 / total).toFixed(1) + '%';
-                                }
                             }
-                        }
-                    }
-                });
-            })
-            .catch(error => {
-                console.error('Pie chart error:', error);
-                document.getElementById('pieMessage').textContent =
-                    'Data penjualan belum dapat dimuat.';
-            });
-
-        // ADMIN: BAR CHART
-        fetch("{{ url_for('api_bp.bar_chart_data') }}")
-            .then(response => {
-                if (!response.ok) throw new Error('Gagal mengambil data');
-                return response.json();
-            })
-            .then(data => {
-                const message = document.getElementById('barMessage');
-
-                const today = new Date();
-                const lastFiveDays = [];
-                const stockData = [];
-
-                // Menggunakan tanggal lokal, bukan UTC
-                function localDateString(date) {
-                    const year = date.getFullYear();
-                    const month = String(date.getMonth() + 1).padStart(2, '0');
-                    const day = String(date.getDate()).padStart(2, '0');
-
-                    return `${year}-${month}-${day}`;
-                }
-
-                for (let i = 4; i >= 0; i--) {
-                    const date = new Date(today);
-                    date.setDate(today.getDate() - i);
-
-                    lastFiveDays.push({
-                        raw: localDateString(date),
-                        label: date.toLocaleDateString('id-ID', {
-                            day: 'numeric',
-                            month: 'short'
-                        })
+                        });
+                    })
+                    .catch(function (error) {
+                        console.error('Pie chart error:', error);
+                        document.getElementById('pieMessage').textContent =
+                            'Data penjualan belum dapat dimuat.';
                     });
 
-                    stockData.push(0);
-                }
+                // ==========================================
+                // ADMIN: BAR CHART
+                // ==========================================
 
-                (Array.isArray(data) ? data : []).forEach(item => {
-                    const index = lastFiveDays.findIndex(day => day.raw === item.date);
+                fetchJson("{{ url_for('api_bp.bar_chart_data') }}")
+                    .then(function (data) {
 
-                    if (index !== -1) {
-                        stockData[index] = Number(item.total_stock_sold || 0);
-                    }
-                });
+                        const message = document.getElementById('barMessage');
 
-                message.textContent = '';
+                        const today = new Date();
+                        const lastFiveDays = [];
+                        const stockData = [];
 
-                new Chart(document.getElementById('stockBarChart'), {
-                    type: 'bar',
-                    data: {
-                        labels: lastFiveDays.map(day => day.label),
-                        datasets: [{
-                            label: 'Produk Terjual',
-                            data: stockData,
-                            backgroundColor: [
-                                '#c7c4ff',
-                                '#a9a5ff',
-                                '#8580fa',
-                                '#6b63ed',
-                                '#4f46e5'
-                            ],
-                            borderRadius: 8,
-                            maxBarThickness: 45
-                        }]
-                    },
-                    options: {
-                        maintainAspectRatio: false,
-                        responsive: true,
-                        plugins: {
-                            legend: {
-                                display: false
-                            }
-                        },
-                        scales: {
-                            x: {
-                                grid: {
-                                    display: false
-                                },
-                                ticks: {
-                                    font: {
-                                        family: 'Poppins',
-                                        size: 9
-                                    }
-                                }
-                            },
-                            y: {
-                                beginAtZero: true,
-                                ticks: {
-                                    precision: 0,
-                                    font: {
-                                        family: 'Poppins',
-                                        size: 9
-                                    }
-                                },
-                                grid: {
-                                    color: '#f0f1f6'
-                                }
-                            }
+                        function localDateString(date) {
+                            const year = date.getFullYear();
+                            const month = String(date.getMonth() + 1).padStart(2, '0');
+                            const day = String(date.getDate()).padStart(2, '0');
+
+                            return year + '-' + month + '-' + day;
                         }
-                    }
-                });
-            })
-            .catch(error => {
-                console.error('Bar chart error:', error);
+
+                        for (let i = 4; i >= 0; i--) {
+                            const date = new Date(today);
+                            date.setDate(today.getDate() - i);
+
+                            lastFiveDays.push({
+                                raw: localDateString(date),
+                                label: date.toLocaleDateString('id-ID', {
+                                    day: 'numeric',
+                                    month: 'short'
+                                })
+                            });
+
+                            stockData.push(0);
+                        }
+
+                        (Array.isArray(data) ? data : []).forEach(function (item) {
+                            const index = lastFiveDays.findIndex(function (day) {
+                                return day.raw === item.date;
+                            });
+
+                            if (index !== -1) {
+                                stockData[index] = Number(item.total_stock_sold || 0);
+                            }
+                        });
+
+                        const hasSales = stockData.some(function (value) {
+                            return value > 0;
+                        });
+
+                        if (!hasSales) {
+                            message.textContent = 'Belum ada penjualan dalam lima hari terakhir.';
+                        } else {
+                            message.textContent = '';
+                        }
+
+                        new Chart(document.getElementById('stockBarChart'), {
+                            type: 'bar',
+                            data: {
+                                labels: lastFiveDays.map(function (day) {
+                                    return day.label;
+                                }),
+                                datasets: [{
+                                    label: 'Produk Terjual',
+                                    data: stockData,
+                                    backgroundColor: [
+                                        '#c7c4ff',
+                                        '#a9a5ff',
+                                        '#8580fa',
+                                        '#6b63ed',
+                                        '#4f46e5'
+                                    ],
+                                    borderRadius: 8,
+                                    maxBarThickness: 45
+                                }]
+                            },
+                            options: {
+                                maintainAspectRatio: false,
+                                responsive: true,
+                                plugins: {
+                                    legend: {
+                                        display: false
+                                    }
+                                },
+                                scales: {
+                                    x: {
+                                        grid: {
+                                            display: false
+                                        },
+                                        ticks: {
+                                            font: {
+                                                family: 'Poppins',
+                                                size: 9
+                                            }
+                                        }
+                                    },
+                                    y: {
+                                        beginAtZero: true,
+                                        ticks: {
+                                            precision: 0,
+                                            font: {
+                                                family: 'Poppins',
+                                                size: 9
+                                            }
+                                        },
+                                        grid: {
+                                            color: '#f0f1f6'
+                                        }
+                                    }
+                                }
+                            }
+                        });
+                    })
+                    .catch(function (error) {
+                        console.error('Bar chart error:', error);
+                        document.getElementById('barMessage').textContent =
+                            'Data penjualan belum dapat dimuat.';
+                    });
+
+            } else {
+                document.getElementById('pieMessage').textContent =
+                    'Library Chart.js tidak berhasil dimuat.';
                 document.getElementById('barMessage').textContent =
-                    'Data penjualan belum dapat dimuat.';
-            });
+                    'Library Chart.js tidak berhasil dimuat.';
+            }
 
-        {% endif %}
+            {% endif %}
 
-        // PENJUAL: DASHBOARD STATISTIK
-        {% if current_user.role == 'penjual' %}
+            // ==========================================
+            // PENJUAL: DASHBOARD STATISTIK
+            // Endpoint: api_bp.dashboard_employee
+            // ==========================================
 
-        fetch("{{ url_for('api_bp.dashboard_employee') }}")
-            .then(response => {
-                if (!response.ok) throw new Error('Gagal mengambil data');
-                return response.json();
-            })
-            .then(data => {
-                document.getElementById('totalSoldToday').textContent =
-                    formatNumber(data.total_sold);
+            {% if current_user.role == 'penjual' %}
 
-                document.getElementById('memberTransaction').textContent =
-                    formatNumber(data.total_member_transaction);
+            fetchJson("{{ url_for('api_bp.dashboard_employee') }}")
+                .then(function (data) {
 
-                document.getElementById('nonMemberTransaction').textContent =
-                    formatNumber(data.total_non_member_transaction);
-            })
-            .catch(error => {
-                console.error('Seller dashboard error:', error);
+                    document.getElementById('totalSoldToday').textContent =
+                        formatNumber(data.total_sold);
 
-                document.getElementById('totalSoldToday').textContent = '-';
-                document.getElementById('memberTransaction').textContent = '-';
-                document.getElementById('nonMemberTransaction').textContent = '-';
-            });
+                    document.getElementById('totalTransactions').textContent =
+                        formatNumber(data.total_transactions);
 
-        {% endif %}
+                    document.getElementById('sellerDataStatus').textContent =
+                        'Aktif';
+
+                    document.getElementById('sellerDataMessage').textContent =
+                        'Data berhasil diperbarui';
+                })
+                .catch(function (error) {
+
+                    console.error('Seller dashboard error:', error);
+
+                    document.getElementById('totalSoldToday').textContent = '-';
+                    document.getElementById('totalTransactions').textContent = '-';
+
+                    document.getElementById('sellerDataStatus').textContent =
+                        'Error';
+
+                    document.getElementById('sellerDataMessage').textContent =
+                        'Gagal mengambil data dari API';
+                });
+
+            {% endif %}
+
+        });
     </script>
 
 </body>
