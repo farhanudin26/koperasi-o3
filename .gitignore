@@ -1,0 +1,24 @@
+
+# Environment dan credentials
+.env
+.env.*
+!.env.example
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Virtual environment
+.venv/
+venv/
+
+# Session lama
+flask_session/
+
+# File pengujian lokal
+test_tidb*.py
+
+# Sertifikat CA publik yang dibutuhkan TiDB
+certs/*
+!certs/
+!certs/tidb-ca.pem
