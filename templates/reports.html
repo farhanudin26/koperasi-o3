@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% macro rp(value) %}Rp{{ "{:,.0f}".format(value or 0).replace(",", ".") }}{% endmacro %}
+
+{% block title %}Laporan - kOPERASI O<sup>3</sup>{% endblock %}
+{% block page_heading %}Laporan Penjualan{% endblock %}
+{% block page_subheading %}Hanya menghitung transaksi yang selesai{% endblock %}
+
+{% block content %}
+<div class="card p-3 mb-3">
+    <form method="GET" class="row g-2 align-items-end">
+        <div class="col-6 col-md-3">
+            <label class="form-label small" for="dari">Dari</label>
+            <input type="date" class="form-control" id="dari" name="dari" value="{{ first }}">
+        </div>
+        <div class="col-6 col-md-3">
+            <label class="form-label small" for="sampai">Sampai</label>
+            <input type="date" class="form-control" id="sampai" name="sampai" value="{{ last }}">
+        </div>
+        <div class="col-12 col-md-6 d-flex flex-wrap gap-2">
+            <button class="btn btn-primary">Tampilkan</button>
+            <a class="btn btn-outline-secondary" href="{{ url_for('api_bp.reports', dari=today, sampai=today) }}">Hari ini</a>
+            <a class="btn btn-outline-secondary" href="{{ url_for('api_bp.reports', dari=week_start, sampai=today) }}">7 hari</a>
+            <a class="btn btn-outline-secondary" href="{{ url_for('api_bp.reports', dari=month_start, sampai=today) }}">Bulan ini</a>
+        </div>
+    </form>
+</div>
+
+<div class="row g-3 mb-3">
+    {% for label, value in [('Omzet', rp(summary.revenue)), ('Laba kotor', rp(summary.profit)),
+                            ('Transaksi', summary.transactions), ('Barang terjual', summary['items'])] %}
+    <div class="col-6 col-xl-3">
+        <div class="card p-3 h-100">
+            <small class="text-muted">{{ label }}</small>
+            <div class="fs-5 fw-bold text-break">{{ value }}</div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{% if summary.revenue_without_cost %}
+<div class="alert alert-warning small">
+    Omzet {{ rp(summary.revenue_without_cost) }} berasal dari barang yang belum punya harga modal,
+    sehingga tidak ikut dihitung dalam laba. Isi harga modal di halaman Produk.
+</div>
+{% endif %}
+
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="card p-3 h-100">
+            <h6 class="fw-bold">10 Produk Terlaris</h6>
+            <table class="table table-stack mb-0">
+                <thead><tr><th>Produk</th><th>Terjual</th><th>Omzet</th></tr></thead>
+                <tbody>
+                    {% for name, amount, total in top_products %}
+                    <tr><td>{{ name }}</td><td>{{ amount }}</td><td>{{ rp(total) }}</td></tr>
+                    {% else %}
+                    <tr><td colspan="3" class="text-muted">Belum ada penjualan.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card p-3 h-100">
+            <h6 class="fw-bold">Rekap per Kasir</h6>
+            <table class="table table-stack mb-0">
+                <thead><tr><th>Kasir</th><th>Transaksi</th><th>Omzet</th></tr></thead>
+                <tbody>
+                    {% for name, count, total in cashiers %}
+                    <tr><td>{{ name or 'Pesanan online' }}</td><td>{{ count }}</td><td>{{ rp(total) }}</td></tr>
+                    {% else %}
+                    <tr><td colspan="3" class="text-muted">Belum ada penjualan.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -104,7 +104,7 @@
             Lengkapi informasi berikut untuk mendaftarkan pengguna baru.
         </p>
 
-        <form action="" method="POST">
+        <form action="" method="POST"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
             <!-- Informasi Akun -->
             <div class="form-section-title">

@@ -45,6 +45,7 @@ SEED_PRODUCTS = [
 # SEED USER
 # =========================================================
 
+
 def seed_users():
     created = 0
     updated = 0
@@ -53,12 +54,11 @@ def seed_users():
 
         user = User.query.filter_by(name=name).first()
 
+        password_hash = bcrypt.generate_password_hash(
+            raw_password
+        ).decode("utf-8")
+
         if user is None:
-
-            password_hash = bcrypt.generate_password_hash(
-                raw_password
-            ).decode("utf-8")
-
             user = User(
                 name=name,
                 password=password_hash,
@@ -69,17 +69,15 @@ def seed_users():
             created += 1
 
         else:
+            # Perbarui role dan password akun default.
+            user.role = role
+            user.password = password_hash
+            updated += 1
 
-            # Perbarui role jika konfigurasi berubah.
-            # Password akun lama tidak ditimpa.
-            if user.role != role:
-                user.role = role
-                updated += 1
-
-    # Pastikan user baru sudah memiliki ID sebelum digunakan.
     db.session.flush()
 
     return created, updated
+
 
 
 # =========================================================
@@ -185,7 +183,8 @@ def run_seeder():
             # 1. Konversi role lama.
             employees_updated, customers_updated = seed_legacy_roles()
 
-            # 2. Buat atau perbarui akun default.
+            # 2. Buat atau perbarui a
+            # kun default.
             users_created, users_updated = seed_users()
 
             # 3. Ambil akun penjual default.

@@ -1,5 +1,6 @@
 
 {% extends "base.html" %}
+{% from "_pagination.html" import render_pagination, render_search %}
 
 {% block title %}Katalog Produk - kOPERASI O<sup>3</sup>{% endblock %}
 
@@ -114,16 +115,8 @@ Temukan dan pilih produk yang ingin Anda beli
     <p>Pilih produk favorit Anda dan masukkan ke keranjang belanja.</p>
 </div>
 
-{% with messages = get_flashed_messages(with_categories=true) %}
-    {% if messages %}
-        {% for category, message in messages %}
-            <div class="alert alert-{{ category }} alert-dismissible fade show">
-                {{ message }}
-                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-            </div>
-        {% endfor %}
-    {% endif %}
-{% endwith %}
+
+{{ render_search(q, 'Cari produk...', 'mb-3') }}
 
 <div class="d-flex justify-content-between align-items-center mb-3">
     <div>
@@ -151,6 +144,7 @@ Temukan dan pilih produk yang ingin Anda beli
                     <img
                         src="{{ url_for('static', filename='uploads/products/' ~ product.image) }}"
                         alt="{{ product.name }}"
+                        loading="lazy"
                         onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
                     >
                     <i class="bi bi-image product-placeholder" style="display:none;"></i>
@@ -166,7 +160,7 @@ Temukan dan pilih produk yang ingin Anda beli
                 </div>
 
                 <div class="product-price">
-                    Rp {{ "{:,.0f}".format(product.price|float) }}
+                    Rp {{ "{:,.0f}".format(product.price|float).replace(",", ".") }}
                 </div>
 
                 <div class="product-stock">
@@ -174,11 +168,13 @@ Temukan dan pilih produk yang ingin Anda beli
                     Stok tersedia: {{ product.stock }}
                 </div>
 
-                <form action="{{ url_for('api_bp.cart_add') }}" method="POST">
+                <form action="{{ url_for('api_bp.cart_add') }}" method="POST"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
                     <input type="hidden"
                            name="product_id"
                            value="{{ product.id }}">
+                    <input type="hidden" name="page" value="{{ pagination.page }}">
+                    <input type="hidden" name="q" value="{{ q }}">
 
                     <div class="d-flex gap-2">
 
@@ -212,13 +208,15 @@ Temukan dan pilih produk yang ingin Anda beli
     <div class="col-12">
         <div class="empty-catalog">
             <i class="bi bi-box-seam"></i>
-            <h6 class="fw-bold">Belum Ada Produk</h6>
-            <p class="mb-0">Saat ini belum ada produk yang tersedia.</p>
+            <h6 class="fw-bold">{{ 'Produk tidak ditemukan' if q else 'Belum Ada Produk' }}</h6>
+            <p class="mb-0">{{ 'Coba kata kunci lain.' if q else 'Saat ini belum ada produk yang tersedia.' }}</p>
         </div>
     </div>
 
     {% endfor %}
 
 </div>
+
+{{ render_pagination(pagination, per_page_select=False) }}
 
 {% endblock %}

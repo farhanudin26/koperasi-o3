@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Struk #{{ sale.id }}</title>
+    <style>
+        @page { size: {{ width }}mm auto; margin: 0; }
+        body { margin: 0; background: #eee; font: 12px/1.35 "Courier New", monospace; color: #000; }
+        .paper { width: {{ width - 10 }}mm; margin: 12px auto; padding: 3mm; background: #fff; }
+        .center { text-align: center; }
+        .row { display: flex; justify-content: space-between; gap: 6px; }
+        .row span:first-child { overflow-wrap: anywhere; }
+        hr { border: 0; border-top: 1px dashed #000; }
+        .status { font-weight: bold; border: 1px solid #000; padding: 2px; margin: 4px 0; }
+        .tools { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; padding: 8px; font-family: sans-serif; }
+        .tools a, .tools button { padding: 10px 14px; border: 1px solid #4f46e5; border-radius: 8px; background: #fff; color: #4f46e5; text-decoration: none; font-size: 14px; }
+        @media print { body { background: #fff; } .paper { margin: 0 auto; } .tools { display: none; } }
+    </style>
+</head>
+<body>
+<div class="paper">
+    <div class="center">
+        <strong>KOPERASI O3</strong><br>
+        Struk #{{ sale.id }}<br>
+        {{ sale.sale_date|wib }} WIB
+    </div>
+    {% if sale.status != 'selesai' %}
+    <div class="center status">{{ 'BELUM DIBAYAR' if sale.status == 'menunggu' else 'DIBATALKAN' }}</div>
+    {% endif %}
+    <hr>
+    <div>Kasir: {{ sale.user.name if sale.user else 'Online' }}</div>
+    {% if sale.customer or sale.buyer %}
+    <div>Pelanggan: {{ sale.customer.name if sale.customer else sale.buyer.name }}</div>
+    {% endif %}
+    <hr>
+    {% for d in sale.detail_sales %}
+    <div>{{ d.product.name }}</div>
+    <div class="row">
+        <span>{{ d.amount }} x {{ "{:,.0f}".format(d.subtotal / d.amount).replace(",", ".") }}</span>
+        <span>{{ "{:,.0f}".format(d.subtotal).replace(",", ".") }}</span>
+    </div>
+    {% endfor %}
+    <hr>
+    <div class="row"><strong>TOTAL</strong><strong>{{ "{:,.0f}".format(sale.total_price).replace(",", ".") }}</strong></div>
+    <div class="row"><span>Bayar</span><span>{{ "{:,.0f}".format(sale.total_pay).replace(",", ".") }}</span></div>
+    <div class="row"><span>Kembali</span><span>{{ "{:,.0f}".format(sale.total_return).replace(",", ".") }}</span></div>
+    <hr>
+    <div class="center">Terima kasih</div>
+</div>
+<div class="tools">
+    <button type="button" onclick="window.print()">Cetak</button>
+    <a href="{{ url_for('api_bp.sales_receipt', sale_id=sale.id, lebar=80 if width == 58 else 58) }}">Ganti ke {{ 80 if width == 58 else 58 }} mm</a>
+</div>
+</body>
+</html>

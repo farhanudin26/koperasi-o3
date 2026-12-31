@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_pagination.html" import render_pagination, render_search %}
 
 {% block title %}Riwayat Pembelian - kOPERASI O<sup>3</sup>{% endblock %}
 
@@ -122,13 +123,14 @@
     {% if purchases %}
 
     <div class="table-responsive">
-        <table class="table history-table mb-0">
+        <table class="table history-table table-stack mb-0">
             <thead>
                 <tr>
                     <th>No.</th>
                     <th>Invoice</th>
                     <th>Tanggal</th>
-                    <th>Total Pembayaran</th>
+                    <th>Total</th>
+                    <th>Status</th>
                     <th>Aksi</th>
                 </tr>
             </thead>
@@ -136,7 +138,7 @@
             <tbody>
                 {% for purchase in purchases %}
                 <tr>
-                    <td>{{ loop.index }}</td>
+                    <td>{{ pagination.first + loop.index0 }}</td>
 
                     <td>
                         <span class="invoice-number">
@@ -145,11 +147,7 @@
                     </td>
 
                     <td>
-                        {% if purchase.sale_date %}
-                        {{ purchase.sale_date.strftime('%d-%m-%Y %H:%M') }}
-                        {% else %}
-                        -
-                        {% endif %}
+                        {{ purchase.sale_date|wib }}
                     </td>
 
                     <td class="amount">
@@ -157,6 +155,22 @@
                     </td>
 
                     <td>
+                        {% if purchase.status == 'menunggu' %}
+                        <span class="badge text-bg-warning">Menunggu konfirmasi</span>
+                        {% elif purchase.status == 'dibatalkan' %}
+                        <span class="badge text-bg-danger">Dibatalkan</span>
+                        {% else %}
+                        <span class="badge text-bg-success">Selesai</span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if purchase.status == 'menunggu' %}
+                        <form method="POST" action="{{ url_for('api_bp.cancel_sale', sale_id=purchase.id) }}"
+                              class="d-inline" data-confirm="Batalkan pesanan #{{ purchase.id }}?"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-outline-danger btn-sm">Batalkan</button>
+                        </form>
+                        {% endif %}
                         <a href="{{ url_for('api_bp.sales_invoice', sale_id=purchase.id) }}" class="btn-invoice">
                             <i class="bi bi-receipt"></i>
                             Lihat Invoice
@@ -167,6 +181,8 @@
             </tbody>
         </table>
     </div>
+
+    {{ render_pagination(pagination) }}
 
     {% else %}
 
@@ -186,4 +202,4 @@
     {% endif %}
 
 </div>
-{% endblock %}
+{% endblock %}

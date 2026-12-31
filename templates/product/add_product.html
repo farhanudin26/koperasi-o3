@@ -129,48 +129,35 @@
             Lengkapi informasi produk yang ingin ditambahkan.
         </p>
 
-        <form action="" method="POST" enctype="multipart/form-data" id="addProductForm">
+        <form action="" method="POST" enctype="multipart/form-data" id="addProductForm"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
-            {% if current_user.role == 'admin' %}
-
-            <div class="form-section-title">
-                <i class="bi bi-person-badge me-1"></i>
-                Informasi Penjual
-            </div>
-
-            <div class="mb-3">
-                <label for="seller_id" class="form-label">
-                    Pemilik Produk
-                </label>
-
-                <select
-                    id="seller_id"
-                    name="seller_id"
-                    class="form-select"
-                >
-                    <option value="">-- Belum ditentukan --</option>
-
-                    {% for seller in sellers %}
-                    <option value="{{ seller.id }}">
-                        {{ seller.name }}
-                    </option>
-                    {% endfor %}
-                </select>
-
-                <div class="form-text">
-                    Pilih penjual yang memiliki produk ini. Jika belum ditentukan,
-                    produk tidak akan muncul di katalog marketplace.
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="barcode" class="form-label">Barcode / kode (opsional)</label>
+                    <input type="text" id="barcode" name="barcode" class="form-control" maxlength="64"
+                           value="{{ request.form.get('barcode', '') }}" placeholder="Scan atau ketik" autocomplete="off"
+                           onkeydown="if (event.key === 'Enter') event.preventDefault()">
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label for="cost_price" class="form-label">Harga modal (Rp)</label>
+                    <input type="number" id="cost_price" name="cost_price" class="form-control" min="0" step="any"
+                           value="{{ request.form.get('cost_price', '') }}" placeholder="Untuk hitung laba">
                 </div>
             </div>
 
-            {% elif current_user.role == 'penjual' %}
-
-            <div class="seller-info mb-3">
-                <i class="bi bi-info-circle me-1"></i>
-                Produk ini akan otomatis terdaftar atas nama akun Anda sebagai penjual.
+            {% if current_user.role == 'admin' %}
+            <div class="mb-3">
+                <label for="seller_id" class="form-label">Penjual</label>
+                <select id="seller_id" name="seller_id" class="form-select">
+                    <option value="">-- Belum ditentukan --</option>
+                    {% for seller in sellers %}
+                    <option value="{{ seller.id }}" {% if request.form.get('seller_id') == seller.id|string %}selected{% endif %}>{{ seller.name }}</option>
+                    {% endfor %}
+                </select>
+                <small class="text-muted">Produk tanpa penjual tidak tampil di katalog pembeli.</small>
             </div>
-
             {% endif %}
+
 
             <div class="form-section-title">
                 <i class="bi bi-info-circle me-1"></i>

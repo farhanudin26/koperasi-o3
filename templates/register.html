@@ -319,7 +319,7 @@
             {% endif %}
             {% endwith %}
 
-            <form method="POST" id="registerForm">
+            <form method="POST" id="registerForm"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
                 <div class="mb-3">
                     <label for="name" class="form-label">Username</label>

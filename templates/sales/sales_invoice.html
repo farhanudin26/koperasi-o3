@@ -250,8 +250,6 @@
 
 {% block content %}
 
-{% set point_used = sale.point or 0 %}
-{% set final_total = (sale.total_price or 0) - point_used %}
 
 <div class="invoice-wrapper">
 
@@ -278,7 +276,7 @@
                     <div class="invoice-label">Nomor Invoice</div>
                     <div class="invoice-number">#{{ sale.id }}</div>
                     <small class="text-muted">
-                        {{ sale.sale_date.strftime('%d %B %Y') if sale.sale_date else '-' }}
+                        {{ sale.sale_date|wib }}
                     </small>
                 </div>
 
@@ -307,19 +305,8 @@
                             <strong>No. HP:</strong>
                             {{ customer.no_hp or '-' }}
                         </p>
-
-                        <p>
-                            <strong>Member Sejak:</strong>
-                            {{ customer.created_at.strftime('%d %B %Y') if customer.created_at else '-' }}
-                        </p>
-
-                        <p>
-                            <strong>Poin Saat Ini:</strong>
-                            {{ customer.point or 0 }}
-                        </p>
                         {% else %}
-                        <h6 class="fw-bold mb-0">Non Member</h6>
-                        <p class="mt-2">Pelanggan umum</p>
+                        <h6 class="fw-bold mb-0">Pelanggan Umum</h6>
                         {% endif %}
 
                     </div>
@@ -339,7 +326,7 @@
 
                         <p>
                             <strong>Tanggal:</strong>
-                            {{ sale.sale_date.strftime('%d %B %Y') if sale.sale_date else '-' }}
+                            {{ sale.sale_date|wib }}
                         </p>
 
 <p>
@@ -349,9 +336,7 @@
 
                         <p>
                             <strong>Status:</strong>
-                            <span class="badge bg-success-subtle text-success">
-                                Selesai
-                            </span>
+                            <span class="badge {{ 'bg-success-subtle text-success' if sale.status == 'selesai' else ('bg-warning-subtle text-warning-emphasis' if sale.status == 'menunggu' else 'bg-danger-subtle text-danger') }}">{{ {'menunggu': 'Menunggu pembayaran', 'dibatalkan': 'Dibatalkan'}.get(sale.status, 'Selesai') }}</span>
                         </p>
 
                     </div>
@@ -367,7 +352,7 @@
                 </h6>
 
                 <div class="table-responsive">
-                    <table class="table invoice-table table-bordered">
+                    <table class="table invoice-table table-bordered table-stack">
 
                         <thead>
                             <tr>
@@ -386,7 +371,7 @@
                                 </td>
 
                                 <td class="text-end text-nowrap">
-                                    Rp{{ "{:,.0f}".format(d.product.price if d.product else 0).replace(",", ".") }}
+                                    Rp{{ "{:,.0f}".format(d.subtotal / d.amount).replace(",", ".") }}
                                 </td>
 
                                 <td class="text-center">
@@ -428,13 +413,6 @@
                             </strong>
                         </div>
 
-                        <div class="payment-row">
-                            <span>Poin Digunakan</span>
-                            <strong class="text-danger">
-                                {{ point_used }} Poin
-                            </strong>
-                        </div>
-
                         <hr>
 
                         <div class="payment-row">
@@ -468,23 +446,11 @@
                             TOTAL PEMBAYARAN
                         </div>
 
-                        {% if point_used > 0 %}
-                        <div class="text-white-50 text-decoration-line-through small mt-2">
-                            Rp{{ "{:,.0f}".format(sale.total_price or 0).replace(",", ".") }}
-                        </div>
-                        {% endif %}
-
                         <h2 class="grand-total-value">
-                            Rp{{ "{:,.0f}".format(final_total).replace(",", ".") }}
+                            Rp{{ "{:,.0f}".format(sale.total_price or 0).replace(",", ".") }}
                         </h2>
 
-                        <small class="mt-2 opacity-75">
-                            {% if point_used > 0 %}
-                            Sudah dikurangi {{ point_used }} poin
-                            {% else %}
-                            Tanpa penggunaan poin
-                            {% endif %}
-                        </small>
+                        <small class="mt-2 opacity-75">{{ {'menunggu': 'Menunggu pembayaran', 'dibatalkan': 'Dibatalkan'}.get(sale.status, 'Selesai') }}</small>
 
                     </div>
                 </div>
@@ -511,13 +477,18 @@
                 Cetak Invoice
             </button>
 
+            <a href="{{ url_for('api_bp.sales_receipt', sale_id=sale.id) }}" target="_blank" class="btn btn-outline-secondary btn-invoice">
+                <i class="bi bi-receipt me-1"></i>
+                Struk Thermal
+            </a>
+
             <a href="{{ url_for('api_bp.sales_invoice_pdf', sale_id=sale.id) }}" class="btn btn-danger btn-invoice">
                 <i class="bi bi-file-earmark-pdf me-1"></i>
                 Unduh PDF
             </a>
 
-            <!-- Selesai: kembali ke cart -->
-            <a href="{{ url_for('api_bp.buyer_cart') if current_user.role == 'pembeli' else url_for('api_bp.sales') }}"
+            <!-- Selesai -->
+            <a href="{{ url_for('api_bp.my_purchases') if current_user.role == 'pembeli' else url_for('api_bp.sales') }}"
                 class="btn btn-success btn-invoice">
                 <i class="bi bi-check-circle me-1"></i>
                 Selesai

@@ -152,7 +152,14 @@
 
 {% block content %}
 
-<form method="POST" id="saleForm">
+{% for category, message in get_flashed_messages(with_categories=true) %}
+<div class="alert alert-{{ category }}">{{ message }}</div>
+{% endfor %}
+
+<form method="POST" id="saleForm" action="{{ url_for('api_bp.add_sale') }}">
+
+    <!-- Produk terpilih dikirim lewat input ini, termasuk dari halaman lain -->
+    <div id="selectedInputs"></div>
 
     <!-- Tanggal Penjualan -->
     <div class="sale-section mb-4">
@@ -192,119 +199,19 @@
 
             <span class="badge bg-primary-subtle text-primary px-3 py-2">
                 <i class="bi bi-box-seam me-1"></i>
-                {{ products|length }} Produk
+                {{ pagination.total }} Produk
             </span>
         </div>
 
-        {% if products %}
-
-        <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4"
-             id="product-cards">
-
-            {% for product in products %}
-            <div class="col">
-
-                <div class="product-card">
-
-                    {% if product.image %}
-                    <img src="{{ url_for('static', filename='uploads/products/' ~ product.image) }}"
-                         class="product-image"
-                         alt="{{ product.name }}"
-                         onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-
-                    <div class="product-placeholder" style="display:none;">
-                        <i class="bi bi-image"></i>
-                    </div>
-                    {% else %}
-                    <div class="product-placeholder">
-                        <i class="bi bi-image"></i>
-                    </div>
-                    {% endif %}
-
-                    <div class="product-card-body">
-
-                        <h6 class="product-name text-truncate">
-                            {{ product.name }}
-                        </h6>
-
-                        <div class="d-flex justify-content-between align-items-center mb-3">
-                            <span class="product-price">
-                                Rp{{ "{:,.0f}".format(product.price).replace(",", ".") }}
-                            </span>
-
-                            {% if product.stock > 0 %}
-                            <span class="stock-badge">
-                                Stok: {{ product.stock }}
-                            </span>
-                            {% else %}
-                            <span class="stock-badge stock-empty">
-                                Stok Habis
-                            </span>
-                            {% endif %}
-                        </div>
-
-                        <div class="border-top pt-3">
-
-                            <div class="form-check d-flex align-items-center gap-2">
-                                <input type="checkbox"
-                                       name="products[]"
-                                       value="{{ product.id }}"
-                                       id="product_{{ product.id }}"
-                                       class="form-check-input product-checkbox"
-                                       data-price="{{ product.price }}"
-                                       data-stock="{{ product.stock }}"
-                                       onchange="toggleQuantity(this, '{{ product.id }}')"
-                                       {% if product.stock <= 0 %}disabled{% endif %}>
-
-                                <label class="form-check-label fw-semibold"
-                                       for="product_{{ product.id }}">
-                                    Pilih Produk
-                                </label>
-                            </div>
-
-                            <div id="quantity_wrapper_{{ product.id }}"
-                                 class="mt-3"
-                                 style="display:none;">
-
-                                <label for="quantity_{{ product.id }}"
-                                       class="form-label small fw-semibold">
-                                    Jumlah Pembelian
-                                </label>
-
-                                <input type="number"
-                                       name="quantities_{{ product.id }}"
-                                       id="quantity_{{ product.id }}"
-                                       class="form-control quantity-input"
-                                       placeholder="Masukkan jumlah"
-                                       min="1"
-                                       max="{{ product.stock }}"
-                                       step="1"
-                                       oninput="calculateTotal()">
-
-                                <small class="text-muted">
-                                    Maksimal {{ product.stock }} unit
-                                </small>
-
-                            </div>
-                        </div>
-
-                    </div>
-                </div>
-
-            </div>
-            {% endfor %}
-
+        <div class="input-group mb-4">
+            <span class="input-group-text"><i class="bi bi-search"></i></span>
+            <input type="search" class="form-control" id="productSearch" value="{{ q }}"
+                   placeholder="Cari nama produk..." maxlength="100" autocomplete="off">
         </div>
 
-        {% else %}
-
-        <div class="empty-products">
-            <i class="bi bi-inbox fs-1 d-block mb-3"></i>
-            <h6 class="fw-bold">Belum Ada Produk</h6>
-            <p class="mb-0">Tambahkan produk terlebih dahulu sebelum membuat penjualan.</p>
+        <div id="productGrid">
+            {% include "sales/_product_grid.html" %}
         </div>
-
-        {% endif %}
 
     </div>
 
@@ -326,6 +233,8 @@
             <strong id="totalItems">0 Item</strong>
         </div>
 
+        <ul class="list-group mb-2" id="selectedList"></ul>
+
         <hr>
 
         <label for="total_price" class="form-label fw-semibold">
@@ -344,8 +253,7 @@
 
         <button type="submit"
                 class="btn btn-submit-sale w-100"
-                id="submitButton"
-                {% if not products %}disabled{% endif %}>
+                id="submitButton">
             <i class="bi bi-arrow-right-circle me-2"></i>
             Lanjut Konfirmasi Penjualan
         </button>
@@ -362,88 +270,191 @@
 
 {% block extra_js %}
 <script>
+// Pilihan disimpan di sini agar tidak hilang saat pindah halaman / mencari.
+const selected = new Map(
+    {{ preselected|tojson }}.map(item => [String(item.id), item])
+);
+
+const grid = document.getElementById('productGrid');
+const searchInput = document.getElementById('productSearch');
+const form = document.getElementById('saleForm');
+const submitButton = document.getElementById('submitButton');
+const submitLabel = submitButton.innerHTML;
+const gridUrl = "{{ url_for('api_bp.add_sale') }}";
+
 function formatRupiah(number) {
     return 'Rp' + Math.round(number).toLocaleString('id-ID');
 }
 
-function toggleQuantity(checkbox, productId) {
-    const wrapper = document.getElementById('quantity_wrapper_' + productId);
-    const quantityInput = document.getElementById('quantity_' + productId);
-
-    wrapper.style.display = checkbox.checked ? 'block' : 'none';
-
-    if (!checkbox.checked) {
-        quantityInput.value = '';
-        quantityInput.setCustomValidity('');
-    }
-
-    calculateTotal();
+function isValidQty(item) {
+    const qty = Number(item.qty);
+    return Number.isInteger(qty) && qty > 0 && qty <= item.stock;
 }
 
-function calculateTotal() {
+// Samakan tampilan kartu dengan pilihan yang tersimpan.
+function syncGrid() {
+    grid.querySelectorAll('.product-checkbox').forEach(checkbox => {
+        const item = selected.get(checkbox.value);
+        const input = document.getElementById('quantity_' + checkbox.value);
+        checkbox.checked = Boolean(item);
+        document.getElementById('quantity_wrapper_' + checkbox.value)
+            .style.display = item ? 'block' : 'none';
+        input.value = item ? item.qty : '';
+    });
+}
+
+function renderSummary() {
     let total = 0;
-    let selectedCount = 0;
     let totalQuantity = 0;
+    const list = document.getElementById('selectedList');
+    list.replaceChildren();
 
-    document.querySelectorAll('.product-checkbox').forEach(checkbox => {
-        if (!checkbox.checked) return;
-
-        const productId = checkbox.value;
-        const price = Number(checkbox.dataset.price);
-        const stock = Number(checkbox.dataset.stock);
-        const quantityInput = document.getElementById('quantity_' + productId);
-
-        const qty = Number(quantityInput.value);
-
-        selectedCount++;
-
-        if (Number.isInteger(qty) && qty > 0 && qty <= stock) {
-            total += price * qty;
-            totalQuantity += qty;
-            quantityInput.setCustomValidity('');
-        } else {
-            quantityInput.setCustomValidity(
-                'Jumlah harus minimal 1 dan tidak boleh melebihi stok tersedia.'
-            );
+    selected.forEach((item, id) => {
+        const valid = isValidQty(item);
+        if (valid) {
+            total += item.price * Number(item.qty);
+            totalQuantity += Number(item.qty);
         }
+
+        const row = document.createElement('li');
+        row.className = 'list-group-item d-flex justify-content-between align-items-center gap-2';
+
+        const label = document.createElement('span');
+        label.textContent = item.name + ' × ' + (item.qty || '?');
+        if (!valid) {
+            label.className = 'text-danger';
+            label.textContent += ' (isi 1 sampai ' + item.stock + ')';
+        }
+
+        const remove = document.createElement('button');
+        remove.type = 'button';
+        remove.className = 'btn-close';
+        remove.setAttribute('aria-label', 'Hapus ' + item.name);
+        remove.addEventListener('click', () => {
+            selected.delete(id);
+            syncGrid();
+            renderSummary();
+        });
+
+        row.append(label, remove);
+        list.append(row);
     });
 
     document.getElementById('total_price').value = total;
     document.getElementById('formattedTotal').textContent = formatRupiah(total);
-    document.getElementById('selectedProducts').textContent = selectedCount + ' Produk';
+    document.getElementById('selectedProducts').textContent = selected.size + ' Produk';
     document.getElementById('totalItems').textContent = totalQuantity + ' Item';
 }
 
-document.getElementById('saleForm').addEventListener('submit', function(e) {
-    const checkedProducts = document.querySelectorAll('.product-checkbox:checked');
+grid.addEventListener('change', event => {
+    const checkbox = event.target.closest('.product-checkbox');
+    if (!checkbox) return;
 
-    if (checkedProducts.length === 0) {
-        e.preventDefault();
+    if (checkbox.checked) {
+        selected.set(checkbox.value, {
+            name: checkbox.dataset.name,
+            price: Number(checkbox.dataset.price),
+            stock: Number(checkbox.dataset.stock),
+            qty: ''
+        });
+    } else {
+        selected.delete(checkbox.value);
+    }
+    syncGrid();
+    renderSummary();
+});
+
+grid.addEventListener('input', event => {
+    const input = event.target.closest('.quantity-input');
+    if (!input) return;
+    const item = selected.get(input.dataset.id);
+    if (!item) return;
+    item.qty = input.value;
+    renderSummary();
+});
+
+// Muat halaman produk tanpa memuat ulang seluruh halaman.
+let request_controller = null;
+
+async function loadGrid(page) {
+    if (request_controller) request_controller.abort();
+    request_controller = new AbortController();
+
+    const params = new URLSearchParams({ partial: 1, page: page, q: searchInput.value });
+    try {
+        const response = await fetch(gridUrl + '?' + params, {
+            signal: request_controller.signal,
+            credentials: 'same-origin'
+        });
+        // Dialihkan berarti sesi berakhir.
+        if (!response.ok || response.redirected) throw new Error('HTTP ' + response.status);
+        grid.innerHTML = await response.text();
+        syncGrid();
+    } catch (error) {
+        if (error.name !== 'AbortError') {
+            alert('Gagal memuat produk. Periksa koneksi lalu muat ulang halaman.');
+        }
+    }
+}
+
+grid.addEventListener('click', event => {
+    const link = event.target.closest('a.page-link');
+    if (!link) return;
+    event.preventDefault();
+    if (!link.closest('.disabled')) {
+        loadGrid(new URL(link.href).searchParams.get('page') || 1);
+    }
+});
+
+let searchTimer;
+searchInput.addEventListener('input', () => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => loadGrid(1), 300);
+});
+
+// Enter di kolom pencarian / jumlah tidak boleh mengirim transaksi.
+form.addEventListener('keydown', event => {
+    if (event.key === 'Enter' && event.target.matches('input')) event.preventDefault();
+});
+
+form.addEventListener('submit', event => {
+    if (selected.size === 0) {
+        event.preventDefault();
         alert('Silakan pilih minimal satu produk.');
         return;
     }
 
-    let valid = true;
-
-    checkedProducts.forEach(checkbox => {
-        const quantityInput = document.getElementById('quantity_' + checkbox.value);
-        const qty = Number(quantityInput.value);
-        const stock = Number(checkbox.dataset.stock);
-
-        if (!Number.isInteger(qty) || qty < 1 || qty > stock) {
-            valid = false;
-            quantityInput.reportValidity();
-        }
-    });
-
-    if (!valid) {
-        e.preventDefault();
+    const invalid = [...selected.values()].find(item => !isValidQty(item));
+    if (invalid) {
+        event.preventDefault();
+        alert('Periksa jumlah untuk ' + invalid.name + ' (1 sampai ' + invalid.stock + ').');
         return;
     }
 
-    const button = document.getElementById('submitButton');
-    button.disabled = true;
-    button.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Memproses...';
+    const container = document.getElementById('selectedInputs');
+    container.replaceChildren();
+    const hidden = (name, value) => {
+        const input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = name;
+        input.value = value;
+        container.append(input);
+    };
+    selected.forEach((item, id) => {
+        hidden('products[]', id);
+        hidden('quantities_' + id, item.qty);
+    });
+
+    submitButton.disabled = true;
+    submitButton.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Memproses...';
+});
+
+// Pulihkan tombol bila pengguna kembali dengan tombol Back.
+window.addEventListener('pageshow', () => {
+    submitButton.disabled = false;
+    submitButton.innerHTML = submitLabel;
+    syncGrid();
+    renderSummary();
 });
 </script>
 {% endblock %}

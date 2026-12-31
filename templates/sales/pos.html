@@ -1,0 +1,341 @@
+{% extends "base.html" %}
+
+{% block title %}Kasir - kOPERASI O<sup>3</sup>{% endblock %}
+{% block page_heading %}Kasir{% endblock %}
+{% block page_subheading %}Scan barcode atau pilih produk, lalu bayar{% endblock %}
+
+{% block extra_css %}
+<style>
+    .pos { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 18px; align-items: start; }
+    .panel { background: #fff; border-radius: 16px; padding: 16px; box-shadow: 0 4px 18px rgba(30,40,80,.05); }
+    .pos-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+    .item { border: 1px solid #e9ecf5; border-radius: 12px; background: #fff; padding: 8px; text-align: left; display: flex; flex-direction: column; gap: 4px; }
+    .item:hover:not(:disabled) { border-color: #6366f1; }
+    .item:disabled { opacity: .45; }
+    .item img, .item .noimg { width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: 8px; background: #f1f3f9; }
+    .item .noimg { display: flex; align-items: center; justify-content: center; color: #a5acc0; font-size: 28px; }
+    .item strong { font-size: 12px; overflow-wrap: anywhere; }
+    .item .price { color: #4f46e5; font-weight: 700; font-size: 13px; }
+    .item small { color: #8a92a6; }
+    .cart-panel { position: sticky; top: 16px; }
+    .cart-lines { max-height: 32vh; overflow-y: auto; }
+    .line { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 4px 8px; padding: 8px 0; border-bottom: 1px solid #f0f2f8; }
+    .qty { display: flex; align-items: center; gap: 4px; }
+    .qty button { width: 36px; height: 36px; border: 1px solid #dfe3ee; background: #fff; border-radius: 8px; }
+    .qty input { width: 58px; height: 36px; text-align: center; border: 1px solid #dfe3ee; border-radius: 8px; }
+    .total { font-size: 28px; font-weight: 800; color: #3730a3; }
+    .cash { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .cart-jump { display: none; }
+    @media (max-width: 1100px) {
+        .pos { grid-template-columns: 1fr; }
+        .cart-panel { position: static; }
+        .cart-lines { max-height: none; }
+        .cart-jump { display: flex; justify-content: space-between; position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 900; }
+        .footer { padding-bottom: 70px; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="pos">
+
+    <section class="panel">
+        <input type="search" id="search" class="form-control form-control-lg mb-3"
+               placeholder="Scan barcode / cari nama produk, tekan Enter" autocomplete="off" maxlength="100">
+        <div id="notice" class="alert alert-warning py-2 d-none" role="status"></div>
+        <div id="grid" class="pos-grid"></div>
+        <div class="d-flex justify-content-between align-items-center mt-3">
+            <button type="button" class="btn btn-outline-primary" id="prev">&laquo; Sebelumnya</button>
+            <small class="text-muted" id="pageInfo"></small>
+            <button type="button" class="btn btn-outline-primary" id="next">Berikutnya &raquo;</button>
+        </div>
+    </section>
+
+    <section class="panel cart-panel" id="cartPanel">
+        <div class="d-flex justify-content-between align-items-center">
+            <h6 class="fw-bold mb-0">Keranjang</h6>
+            <button type="button" class="btn btn-sm btn-link text-danger" id="clear">Kosongkan</button>
+        </div>
+        <div class="cart-lines" id="lines"></div>
+
+        <div class="d-flex justify-content-between align-items-center my-2">
+            <span class="text-muted">Total</span>
+            <span class="total" id="total">Rp0</span>
+        </div>
+
+        <label class="form-label fw-semibold" for="pay">Uang diterima</label>
+        <input type="number" id="pay" class="form-control form-control-lg mb-2" min="0" inputmode="numeric">
+        <div class="cash mb-2">
+            <button type="button" class="btn btn-outline-secondary btn-sm" data-cash="exact">Uang pas</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm" data-cash="20000">20rb</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm" data-cash="50000">50rb</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm" data-cash="100000">100rb</button>
+        </div>
+        <div class="d-flex justify-content-between mb-3">
+            <span class="text-muted">Kembalian</span>
+            <strong class="fs-5 text-success" id="change">Rp0</strong>
+        </div>
+
+        <details class="mb-3">
+            <summary class="small">Data pelanggan (opsional)</summary>
+            <input type="text" id="customerName" class="form-control mt-2" placeholder="Nama pelanggan" maxlength="100">
+            <input type="tel" id="customerPhone" class="form-control mt-2" placeholder="Nomor HP" maxlength="20">
+        </details>
+
+        <button type="button" class="btn btn-primary btn-lg w-100" id="payButton" disabled>Bayar &amp; Simpan</button>
+    </section>
+</div>
+
+<button type="button" class="btn btn-primary btn-lg cart-jump" id="jump">
+    <span id="jumpCount">0 item</span><span id="jumpTotal">Rp0</span>
+</button>
+
+<div class="modal fade" id="doneModal" tabindex="-1" data-bs-backdrop="static">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content text-center p-4">
+            <i class="bi bi-check-circle-fill text-success fs-1"></i>
+            <h5 class="fw-bold mt-2">Transaksi tersimpan</h5>
+            <div class="text-muted">Kembalian</div>
+            <div class="total" id="doneChange"></div>
+            <a class="btn btn-outline-primary mt-3" id="receiptLink" target="_blank" rel="noopener">
+                <i class="bi bi-printer me-1"></i> Cetak struk
+            </a>
+            <button type="button" class="btn btn-primary mt-2" data-bs-dismiss="modal">Transaksi baru</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const URLS = {
+    products: "{{ url_for('api_bp.pos_products') }}",
+    checkout: "{{ url_for('api_bp.pos_checkout') }}"
+};
+const STORE = 'pos-cart-{{ current_user.id }}';
+const $ = id => document.getElementById(id);
+const rupiah = n => 'Rp' + Math.round(n).toLocaleString('id-ID');
+
+let cart = [];            // {id, name, price, stock, qty}
+try { cart = JSON.parse(sessionStorage.getItem(STORE)) || []; } catch (e) {}
+let page = 1, pages = 1, controller = null, busy = false;
+
+function save() {
+    try { sessionStorage.setItem(STORE, JSON.stringify(cart)); } catch (e) {}
+}
+
+function notice(message) {
+    $('notice').textContent = message || '';
+    $('notice').classList.toggle('d-none', !message);
+}
+
+function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+}
+
+function addToCart(product) {
+    const line = cart.find(item => item.id === product.id);
+    const qty = line ? line.qty : 0;
+    if (qty + 1 > product.stock) {
+        notice('Stok ' + product.name + ' tidak cukup.');
+        return false;
+    }
+    notice('');
+    if (line) Object.assign(line, { qty: qty + 1, price: product.price, stock: product.stock });
+    else cart.push({ id: product.id, name: product.name, price: product.price, stock: product.stock, qty: 1 });
+    render();
+    return true;
+}
+
+async function fetchProducts(q, pageNumber) {
+    if (controller) controller.abort();
+    controller = new AbortController();
+    const params = new URLSearchParams({ q: q, page: pageNumber });
+    const response = await fetch(URLS.products + '?' + params, { signal: controller.signal, credentials: 'same-origin' });
+    if (!response.ok || response.redirected) throw new Error('HTTP ' + response.status);
+    return response.json();
+}
+
+function showProducts(data) {
+    page = data.page; pages = data.pages;
+    const grid = $('grid');
+    grid.replaceChildren();
+    data.items.forEach(product => {
+        const button = el('button', 'item');
+        button.type = 'button';
+        button.disabled = product.stock < 1;
+        if (product.image) {
+            const img = el('img');
+            img.src = product.image; img.alt = ''; img.loading = 'lazy';
+            button.append(img);
+        } else {
+            const holder = el('div', 'noimg');
+            holder.append(el('i', 'bi bi-image'));
+            button.append(holder);
+        }
+        button.append(el('strong', '', product.name), el('span', 'price', rupiah(product.price)),
+                      el('small', '', product.stock > 0 ? 'Stok ' + product.stock : 'Stok habis'));
+        button.addEventListener('click', () => addToCart(product));
+        grid.append(button);
+    });
+    if (!data.items.length) grid.append(el('p', 'text-muted', 'Produk tidak ditemukan.'));
+    $('pageInfo').textContent = 'Halaman ' + page + ' dari ' + Math.max(pages, 1);
+    $('prev').disabled = page <= 1;
+    $('next').disabled = page >= pages;
+}
+
+async function load(pageNumber) {
+    try {
+        showProducts(await fetchProducts($('search').value.trim(), pageNumber));
+    } catch (error) {
+        if (error.name !== 'AbortError') notice('Gagal memuat produk. Periksa koneksi atau muat ulang halaman.');
+    }
+}
+
+let timer;
+$('search').addEventListener('input', () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => load(1), 300);
+});
+
+// Scanner barcode mengetik kode lalu menekan Enter.
+$('search').addEventListener('keydown', async event => {
+    if (event.key !== 'Enter') return;
+    event.preventDefault();
+    clearTimeout(timer);
+    const code = $('search').value.trim();
+    if (!code) return;
+    // Kosongkan segera agar scan berikutnya tidak menempel pada kode ini.
+    $('search').value = '';
+    try {
+        const params = new URLSearchParams({ q: code, page: 1 });
+        const data = await (await fetch(URLS.products + '?' + params, { credentials: 'same-origin' })).json();
+        const found = data.exact || (data.items.length === 1 ? data.items[0] : null);
+        if (found) {
+            addToCart(found);
+        } else {
+            if (!$('search').value) $('search').value = code;
+            showProducts(data);
+            notice(data.items.length ? 'Ada beberapa produk, pilih salah satu.' : 'Produk "' + code + '" tidak ditemukan.');
+        }
+    } catch (error) {
+        notice('Gagal mencari produk "' + code + '". Ulangi scan.');
+    }
+});
+
+$('prev').addEventListener('click', () => load(page - 1));
+$('next').addEventListener('click', () => load(page + 1));
+
+function totals() {
+    const total = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
+    const pay = Number($('pay').value) || 0;
+    const valid = cart.length > 0 && cart.every(i => Number.isInteger(i.qty) && i.qty > 0 && i.qty <= i.stock);
+    $('total').textContent = $('jumpTotal').textContent = rupiah(total);
+    $('jumpCount').textContent = cart.reduce((sum, i) => sum + (i.qty || 0), 0) + ' item';
+    $('change').textContent = rupiah(Math.max(0, pay - total));
+    $('payButton').disabled = busy || !valid || pay < total;
+    save();
+    return total;
+}
+
+function render() {
+    const lines = $('lines');
+    lines.replaceChildren();
+    if (!cart.length) lines.append(el('p', 'text-muted small my-3', 'Belum ada produk.'));
+    cart.forEach(item => {
+        const line = el('div', 'line');
+        const subtotal = el('strong', 'small text-end', rupiah(item.price * item.qty));
+        const qty = el('div', 'qty');
+        const input = el('input');
+        input.type = 'number'; input.min = 1; input.max = item.stock; input.value = item.qty;
+        input.setAttribute('aria-label', 'Jumlah ' + item.name);
+        input.addEventListener('input', () => {
+            item.qty = Math.min(Math.floor(Number(input.value)) || 0, item.stock);
+            subtotal.textContent = rupiah(item.price * item.qty);
+            totals();
+        });
+        input.addEventListener('change', () => { input.value = item.qty = Math.max(1, item.qty); render(); });
+        const step = (label, delta) => {
+            const button = el('button', '', label);
+            button.type = 'button';
+            button.addEventListener('click', () => {
+                item.qty = Math.min(item.qty + delta, item.stock);
+                if (item.qty < 1) cart = cart.filter(other => other !== item);
+                render();
+            });
+            return button;
+        };
+        qty.append(step('−', -1), input, step('+', 1));
+        const remove = el('button', 'btn-close justify-self-end');
+        remove.type = 'button';
+        remove.setAttribute('aria-label', 'Hapus ' + item.name);
+        remove.addEventListener('click', () => { cart = cart.filter(other => other !== item); render(); });
+        const right = el('div', 'd-flex align-items-center justify-content-end');
+        right.append(remove);
+        line.append(el('div', 'small fw-semibold', item.name), subtotal, qty, right);
+        lines.append(line);
+    });
+    totals();
+}
+
+$('pay').addEventListener('input', totals);
+document.querySelectorAll('[data-cash]').forEach(button => button.addEventListener('click', () => {
+    $('pay').value = button.dataset.cash === 'exact' ? totals() : button.dataset.cash;
+    totals();
+}));
+$('clear').addEventListener('click', () => {
+    if (cart.length && confirm('Kosongkan keranjang?')) { cart = []; render(); }
+});
+$('jump').addEventListener('click', () => $('cartPanel').scrollIntoView({ behavior: 'smooth' }));
+
+$('payButton').addEventListener('click', async () => {
+    busy = true;
+    const total = totals();
+    try {
+        const response = await fetch(URLS.checkout, {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': document.querySelector('meta[name=csrf-token]').content
+            },
+            body: JSON.stringify({
+                items: cart.map(i => ({ id: i.id, qty: i.qty })),
+                expected_total: total,
+                total_pay: $('pay').value,
+                customer_name: $('customerName').value,
+                customer_phone: $('customerPhone').value
+            })
+        });
+        const data = await response.json();
+        if (!data.success) {
+            if (data.refresh) {
+                data.products.forEach(p => {
+                    const line = cart.find(i => i.id === p.id);
+                    if (line) Object.assign(line, { price: p.price, stock: p.stock });
+                });
+            }
+            alert(data.message);
+        } else {
+            cart = [];
+            $('pay').value = $('customerName').value = $('customerPhone').value = '';
+            $('doneChange').textContent = rupiah(data.change);
+            $('receiptLink').href = data.receipt_url;
+            bootstrap.Modal.getOrCreateInstance($('doneModal')).show();
+        }
+    } catch (error) {
+        alert('Tidak ada respons dari server. Cek halaman Penjualan sebelum mengulang agar tidak dobel.');
+    } finally {
+        busy = false;
+        render();
+        load(page);
+    }
+});
+
+render();
+load(1);
+</script>
+{% endblock %}

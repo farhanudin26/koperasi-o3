@@ -3,7 +3,7 @@
 {% block title %}Checkout - kOPERASI O<sup>3</sup>{% endblock %}
 
 {% block page_heading %}Checkout Pembelian{% endblock %}
-{% block page_subheading %}Periksa pesanan dan masukkan jumlah pembayaran.{% endblock %}
+{% block page_subheading %}Periksa pesanan sebelum dibuat.{% endblock %}
 
 {% block extra_css %}
 <style>
@@ -254,42 +254,14 @@
             </div>
 
             {% if items %}
-            <form action="{{ url_for('api_bp.buyer_checkout') }}" method="POST" id="checkoutForm">
-
-                <label for="total_pay" class="form-label fw-semibold">
-                    Jumlah Uang Pembayaran
-                </label>
-
-                <div class="input-group">
-                    <span class="input-group-text">Rp</span>
-                    <input type="number" class="form-control payment-input" id="total_pay" name="total_pay"
-                        min="{{ total_price }}" step="1" placeholder="Masukkan jumlah uang" required>
+            <form action="{{ url_for('api_bp.buyer_checkout') }}" method="POST" id="checkoutForm"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="alert alert-info small">
+                    Pesanan dibuat dengan status <strong>Menunggu</strong>. Bayar ke penjual;
+                    pesanan selesai setelah penjual mengonfirmasi.
                 </div>
-
-                <div class="form-text mb-3">
-                    Masukkan uang minimal sebesar total pembayaran.
-                </div>
-
-                <div class="change-box">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <span class="fw-semibold text-success">
-                            <i class="bi bi-cash-coin me-1"></i>
-                            Kembalian
-                        </span>
-                        <span class="change-amount" id="changeAmount">
-                            Rp 0
-                        </span>
-                    </div>
-                    <small class="text-success" id="paymentMessage">
-                        Masukkan jumlah pembayaran untuk menghitung kembalian.
-                    </small>
-                </div>
-
-                <button type="submit" class="btn-pay mt-4" id="payButton">
-                    <i class="bi bi-check-circle me-2"></i>
-                    Bayar Sekarang
+                <button type="submit" class="btn-pay mt-2" id="payButton">
+                    <i class="bi bi-bag-check me-1"></i> Buat Pesanan
                 </button>
-
             </form>
             {% endif %}
 
@@ -305,69 +277,9 @@
 
 {% block extra_js %}
 <script>
-    document.addEventListener('DOMContentLoaded', function () {
-        const paymentInput = document.getElementById('total_pay');
-        const changeAmount = document.getElementById('changeAmount');
-        const paymentMessage = document.getElementById('paymentMessage');
-        const payButton = document.getElementById('payButton');
-
-        if (!paymentInput) return;
-
-        const totalPrice = Number({{ total_price| tojson }});
-
-    function formatRupiah(value) {
-        return 'Rp ' + Math.max(0, value).toLocaleString('id-ID');
-    }
-
-    function calculateChange() {
-        const payment = Number(paymentInput.value);
-
-        if (!paymentInput.value || !Number.isFinite(payment)) {
-            changeAmount.textContent = 'Rp 0';
-            paymentMessage.textContent =
-                'Masukkan jumlah pembayaran untuk menghitung kembalian.';
-            payButton.disabled = true;
-            return;
-        }
-
-        if (payment < totalPrice) {
-            changeAmount.textContent = 'Rp 0';
-            paymentMessage.textContent =
-                'Uang pembayaran masih kurang.';
-            paymentMessage.style.color = '#dc2626';
-            changeAmount.style.color = '#dc2626';
-            payButton.disabled = true;
-            return;
-        }
-
-        const change = payment - totalPrice;
-
-        changeAmount.textContent = formatRupiah(change);
-        paymentMessage.textContent =
-            'Jumlah pembayaran sudah mencukupi.';
-        paymentMessage.style.color = '#059669';
-        changeAmount.style.color = '#059669';
-        payButton.disabled = false;
-    }
-
-    paymentInput.addEventListener('input', calculateChange);
-
-    document.getElementById('checkoutForm').addEventListener('submit', function (event) {
-        const payment = Number(paymentInput.value);
-
-        if (!Number.isFinite(payment) || payment < totalPrice) {
-            event.preventDefault();
-            alert('Jumlah pembayaran tidak mencukupi!');
-            paymentInput.focus();
-            return;
-        }
-
-        if (!confirm('Apakah kamu yakin ingin menyelesaikan pembayaran?')) {
-            event.preventDefault();
-        }
+    const form = document.getElementById('checkoutForm');
+    if (form) form.addEventListener('submit', () => {
+        document.getElementById('payButton').disabled = true;
     });
-
-    calculateChange();
-});
 </script>
 {% endblock %}

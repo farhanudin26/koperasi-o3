@@ -348,7 +348,7 @@
                 <div class="info-row">
                     <span class="info-label">Tanggal</span>
                     <span class="info-value">
-                        {{ sale.sale_date.strftime('%d %B %Y') if sale.sale_date else '-' }}
+                        {{ sale.sale_date|wib }}
                     </span>
                 </div>
 
@@ -361,7 +361,7 @@
 
                 <div class="info-row">
                     <span class="info-label">Status</span>
-                    <span class="status-badge">Selesai</span>
+                    <span class="status-badge">{{ {'menunggu': 'Menunggu pembayaran', 'dibatalkan': 'Dibatalkan'}.get(sale.status, 'Selesai') }}</span>
                 </div>
             </td>
 
@@ -378,28 +378,9 @@
                     </div>
 
                     <div class="info-row">
-                        <span class="info-label">Status</span>
-                        <span class="status-badge member-badge">Member</span>
-                    </div>
-
-                    <div class="info-row">
                         <span class="info-label">No. HP</span>
                         <span class="info-value">
                             {{ customer.no_hp or '-' }}
-                        </span>
-                    </div>
-
-                    <div class="info-row">
-                        <span class="info-label">Poin Tersisa</span>
-                        <span class="info-value">
-                            {{ customer.point or 0 }} Poin
-                        </span>
-                    </div>
-
-                    <div class="info-row">
-                        <span class="info-label">Member Sejak</span>
-                        <span class="info-value">
-                            {{ customer.created_at.strftime('%d %B %Y') if customer.created_at else '-' }}
                         </span>
                     </div>
 
@@ -408,11 +389,6 @@
                     <div class="info-row">
                         <span class="info-label">Pelanggan</span>
                         <span class="info-value">Customer</span>
-                    </div>
-
-                    <div class="info-row">
-                        <span class="info-label">Status</span>
-                        <span class="status-badge">Non Member</span>
                     </div>
 
                 {% endif %}
@@ -445,7 +421,7 @@
                 </td>
 
                 <td class="text-right text-nowrap">
-                    Rp {{ "{:,.0f}".format(d.product.price if d.product else 0).replace(',', '.') }}
+                    Rp {{ "{:,.0f}".format(d.subtotal / d.amount).replace(',', '.') }}
                 </td>
 
                 <td class="text-center">
@@ -469,9 +445,7 @@
     </table>
 
     <!-- RINGKASAN PEMBAYARAN -->
-    {% set point_used = sale.point or 0 %}
-    {% set final_total = (sale.total_price or 0) - point_used %}
-
+    
     <table class="payment-wrapper">
         <tr>
 
@@ -485,14 +459,6 @@
                     <span class="label">Total Harga Awal</span>
                     <span class="value">
                         Rp {{ "{:,.0f}".format(sale.total_price or 0).replace(',', '.') }}
-                    </span>
-                    <div style="clear:both;"></div>
-                </div>
-
-                <div class="payment-row">
-                    <span class="label">Poin Digunakan</span>
-                    <span class="value">
-                        {{ point_used }} Poin
                     </span>
                     <div style="clear:both;"></div>
                 </div>
@@ -523,23 +489,11 @@
                     TOTAL PEMBAYARAN
                 </div>
 
-                {% if point_used > 0 %}
-                <div class="total-original">
+                <div class="total-value">
                     Rp {{ "{:,.0f}".format(sale.total_price or 0).replace(',', '.') }}
                 </div>
-                {% endif %}
 
-                <div class="total-value">
-                    Rp {{ "{:,.0f}".format(final_total).replace(',', '.') }}
-                </div>
-
-                <div class="total-note">
-                    {% if point_used > 0 %}
-                        Sudah dikurangi {{ point_used }} poin
-                    {% else %}
-                        Tanpa penggunaan poin
-                    {% endif %}
-                </div>
+                <div class="total-note">{{ {'menunggu': 'Menunggu pembayaran', 'dibatalkan': 'Dibatalkan'}.get(sale.status, 'Selesai') }}</div>
 
             </td>
 

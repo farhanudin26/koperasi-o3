@@ -100,7 +100,7 @@
         </p>
 
         <!-- Form Edit User -->
-        <form action="" method="POST">
+        <form action="" method="POST"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
             <div class="form-section-title">
                 <i class="bi bi-person me-1"></i>

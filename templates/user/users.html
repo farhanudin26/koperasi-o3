@@ -1,5 +1,6 @@
 
 {% extends "base.html" %}
+{% from "_pagination.html" import render_pagination, render_search %}
 
 {% block title %}Data Users | kOPERASI O<sup>3</sup>{% endblock %}
 
@@ -118,18 +119,13 @@
         <div>
             <h5 class="mb-1 fw-bold">Daftar Pengguna</h5>
             <small class="text-muted">
-                Total {{ users|length }} pengguna terdaftar
+                Total {{ pagination.total }} pengguna{{ ' ditemukan' if q else ' terdaftar' }}
             </small>
         </div>
 
         <div class="toolbar-actions d-flex gap-2 flex-wrap">
 
-            <input
-                type="text"
-                id="searchUser"
-                class="form-control user-search"
-                placeholder="Cari nama pengguna..."
-            >
+            {{ render_search(q, 'Cari nama pengguna...', 'user-search') }}
 
             <a href="{{ url_for('api_bp.add_user') }}"
                class="btn btn-primary">
@@ -149,7 +145,7 @@
     <!-- Tabel User -->
     <div class="table-responsive">
 
-        <table class="table table-hover align-middle mb-0" id="userTable">
+        <table class="table table-hover table-stack align-middle mb-0" id="userTable">
 
             <thead>
                 <tr>
@@ -165,12 +161,15 @@
                 {% for user in users %}
 
                 <tr>
-                    <td>{{ loop.index }}</td>
+                    <td>{{ pagination.first + loop.index0 }}</td>
 
                     <td>
                         <div class="user-name">
                             <i class="bi bi-person-circle me-2 text-secondary"></i>
                             {{ user.name }}
+                            {% if not user.is_approved %}
+                            <span class="badge text-bg-warning ms-1">Menunggu</span>
+                            {% endif %}
                         </div>
                     </td>
 
@@ -202,6 +201,12 @@
 
                     <td class="text-center">
 
+                        {% if not user.is_approved %}
+                        <form action="{{ url_for('api_bp.approve_user', id=user.id) }}" method="POST" class="d-inline"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-success btn-sm">Setujui</button>
+                        </form>
+                        {% endif %}
+
                         <a href="{{ url_for('api_bp.edit_user', id=user.id) }}"
                            class="btn btn-warning btn-sm btn-action"
                            title="Edit User">
@@ -210,12 +215,17 @@
 
                         {% if user.id != current_user.id %}
 
-                        <a href="{{ url_for('api_bp.delete_user', id=user.id) }}"
-                           class="btn btn-danger btn-sm btn-action"
-                           title="Hapus User"
-                           onclick="return confirm('Yakin ingin menghapus user {{ user.name }}?')">
-                            <i class="bi bi-trash"></i>
-                        </a>
+                        <form action="{{ url_for('api_bp.delete_user', id=user.id) }}"
+                              method="POST"
+                              class="d-inline"
+                              data-name="{{ user.name }}"
+                              onsubmit="return confirm('Yakin ingin menghapus user ' + this.dataset.name + '?');"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit"
+                                    class="btn btn-danger btn-sm btn-action"
+                                    title="Hapus User">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </form>
 
                         {% else %}
 
@@ -251,21 +261,10 @@
         </table>
 
     </div>
+
+    {{ render_pagination(pagination) }}
 </div>
 
 {% endblock %}
 
-{% block extra_js %}
-<script>
-    // Pencarian user berdasarkan nama atau role
-    document.getElementById('searchUser').addEventListener('input', function () {
-        const keyword = this.value.toLowerCase();
-        const rows = document.querySelectorAll('#userTable tbody tr');
 
-        rows.forEach(function (row) {
-            const text = row.textContent.toLowerCase();
-            row.style.display = text.includes(keyword) ? '' : 'none';
-        });
-    });
-</script>
-{% endblock %}

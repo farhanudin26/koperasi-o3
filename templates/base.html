@@ -4,6 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <title>{% block title %}kOPERASI O<sup>3</sup>{% endblock %}</title>
 
@@ -335,7 +336,33 @@
 
         /* RESPONSIVE */
 
-        @media (max-width: 768px) {
+        .main-content { min-width: 0; }
+        .table-responsive { -webkit-overflow-scrolling: touch; }
+        .sidebar-menu li { margin-bottom: 4px; }
+        .sidebar-menu a { padding-top: 11px; padding-bottom: 11px; }
+
+        @media (max-width: 767.98px) {
+            /* 16px mencegah iOS memperbesar layar saat mengetik */
+            .form-control, .form-select { font-size: 16px; }
+            .btn { min-height: 40px; }
+            .btn-close { min-height: 0; }
+            .pagination .page-link { min-width: 36px; text-align: center; }
+
+            /* Tabel menjadi daftar kartu */
+            .table-stack thead { display: none; }
+            .table-stack, .table-stack tbody, .table-stack tr, .table-stack td { display: block; width: 100%; }
+            .table-stack tr { border: 1px solid #e9ecf5; border-radius: 12px; margin-bottom: 10px; padding: 6px 12px; }
+            .table.table-stack tbody td {
+                display: flex; justify-content: space-between; align-items: center; gap: 12px;
+                padding: 7px 0; border: 0; text-align: right; overflow-wrap: anywhere;
+            }
+            .table-stack td[data-label]::before {
+                content: attr(data-label); text-align: left; font-weight: 600; color: #8a92a6; flex: 0 0 auto;
+            }
+            .table-stack td[colspan] { display: block; text-align: center; }
+        }
+
+        @media (max-width: 991.98px) {
             .sidebar {
                 transform: translateX(-100%);
             }
@@ -396,7 +423,7 @@
                 <a href="{{ url_for('api_bp.users') }}"
                     class="{% if request.endpoint == 'api_bp.users' %}active{% endif %}">
                     <i class="bi bi-people"></i>
-                    Users
+                    Pengguna
                 </a>
             </li>
 
@@ -405,10 +432,18 @@
             {% if current_user.is_authenticated and current_user.role in ['admin', 'penjual'] %}
 
             <li>
+                <a href="{{ url_for('api_bp.pos') }}"
+                    class="{% if request.endpoint == 'api_bp.pos' %}active{% endif %}">
+                    <i class="bi bi-upc-scan"></i>
+                    Kasir
+                </a>
+            </li>
+
+            <li>
                 <a href="{{ url_for('api_bp.products') }}"
                     class="{% if request.endpoint == 'api_bp.products' %}active{% endif %}">
                     <i class="bi bi-box-seam"></i>
-                    Products
+                    Produk
                 </a>
             </li>
 
@@ -416,7 +451,23 @@
                 <a href="{{ url_for('api_bp.sales') }}"
                     class="{% if request.endpoint == 'api_bp.sales' %}active{% endif %}">
                     <i class="bi bi-receipt"></i>
-                    Sales
+                    Penjualan
+                </a>
+            </li>
+
+            <li>
+                <a href="{{ url_for('api_bp.reports') }}"
+                    class="{% if request.endpoint == 'api_bp.reports' %}active{% endif %}">
+                    <i class="bi bi-bar-chart-line"></i>
+                    Laporan
+                </a>
+            </li>
+
+            <li>
+                <a href="{{ url_for('api_bp.stock_history') }}"
+                    class="{% if request.endpoint == 'api_bp.stock_history' %}active{% endif %}">
+                    <i class="bi bi-arrow-left-right"></i>
+                    Riwayat Stok
                 </a>
             </li>
 
@@ -513,6 +564,12 @@
         </div>
 
         <div class="page-content">
+            {% for category, message in get_flashed_messages(with_categories=true) %}
+            <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
+            </div>
+            {% endfor %}
             {% block content %}{% endblock %}
         </div>
 
@@ -559,10 +616,34 @@
         // Tutup sidebar setelah menu diklik pada perangkat mobile
         document.querySelectorAll('.sidebar-menu a').forEach(link => {
             link.addEventListener('click', function () {
-                if (window.innerWidth <= 768) {
+                if (window.innerWidth < 992) {
                     closeSidebar();
                 }
             });
+        });
+    </script>
+
+    <script>
+        // Judul kolom untuk tampilan kartu di HP.
+        document.querySelectorAll('.table-stack').forEach(table => {
+            const heads = [...table.querySelectorAll('thead th')].map(th => th.textContent.trim());
+            table.querySelectorAll('tbody tr').forEach(row => {
+                [...row.cells].forEach((cell, i) => {
+                    if (cell.colSpan === 1 && heads[i]) cell.dataset.label = heads[i];
+                });
+            });
+        });
+
+        // Konfirmasi sebelum mengirim; data-reason meminta alasan pembatalan.
+        document.addEventListener('submit', event => {
+            const form = event.target;
+            if (form.dataset.reason !== undefined) {
+                const reason = prompt(form.dataset.reason);
+                if (!reason || !reason.trim()) { event.preventDefault(); return; }
+                form.querySelector('[name=reason]').value = reason.trim();
+            } else if (form.dataset.confirm && !confirm(form.dataset.confirm)) {
+                event.preventDefault();
+            }
         });
     </script>
 

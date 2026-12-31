@@ -153,6 +153,7 @@
                         <img
                             src="{{ url_for('static', filename='uploads/products/' ~ item.product.image) }}"
                             class="product-image"
+                            loading="lazy"
                             alt="{{ item.product.name }}"
                         >
                     {% else %}
@@ -184,7 +185,7 @@
                         action="{{ url_for('api_bp.cart_remove') }}"
                         method="POST"
                         onsubmit="return confirm('Hapus produk ini dari keranjang?')"
-                    >
+                    ><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <input
                             type="hidden"
                             name="product_id"
@@ -275,4 +276,4 @@
 
 </div>
 {% endblock %}
- 
+ 

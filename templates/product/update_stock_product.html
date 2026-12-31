@@ -141,7 +141,7 @@
 
             <form method="POST"
                   action="{{ url_for('api_bp.update_product_stock', id=product.id) }}"
-                  id="stockForm">
+                  id="stockForm"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
                 <div class="mb-4">
                     <label class="form-label">Nama Produk</label>

@@ -56,6 +56,13 @@ class Config:
 
     SQLALCHEMY_TRACK_MODIFICATIONS = False
 
+    # Token CSRF berlaku selama sesi login, bukan 1 jam, agar layar kasir
+    # yang dibuka seharian tetap bisa menyimpan transaksi.
+    WTF_CSRF_TIME_LIMIT = None
+
+    # Folder gambar produk (di Vercel filesystem bersifat read-only).
+    UPLOAD_FOLDER = str(BASE_DIR / "static" / "uploads" / "products")
+
     # Cookie session bawaan Flask
     SESSION_PERMANENT = False
     SESSION_USE_SIGNER = True

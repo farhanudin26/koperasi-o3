@@ -1,0 +1,79 @@
+{# Navigasi halaman. Parameter q dan per_page ikut dipertahankan. #}
+{% macro render_pagination(pagination, per_page_select=True) %}
+{% set params = {} %}
+{% for key in ['q', 'per_page', 'status', 'stok'] %}
+    {% if request.args.get(key) %}{% set _ = params.update({key: request.args.get(key)}) %}{% endif %}
+{% endfor %}
+
+{% if pagination.total %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3">
+
+    <small class="text-muted">
+        Menampilkan <strong>{{ pagination.first }}&ndash;{{ pagination.last }}</strong>
+        dari {{ pagination.total }} data
+    </small>
+
+    {% if pagination.pages > 1 %}
+    <nav aria-label="Navigasi halaman">
+        <ul class="pagination pagination-sm flex-wrap mb-0">
+            <li class="page-item {% if not pagination.has_prev %}disabled{% endif %}">
+                <a class="page-link" aria-label="Sebelumnya"
+                   href="{{ url_for(request.endpoint, page=pagination.prev_num or 1, **params) }}">&laquo;</a>
+            </li>
+
+            {% for number in pagination.iter_pages(left_edge=1, left_current=1, right_current=2, right_edge=1) %}
+                {% if number %}
+                <li class="page-item {% if number == pagination.page %}active{% endif %}">
+                    <a class="page-link"
+                       href="{{ url_for(request.endpoint, page=number, **params) }}">{{ number }}</a>
+                </li>
+                {% else %}
+                <li class="page-item disabled"><span class="page-link">&hellip;</span></li>
+                {% endif %}
+            {% endfor %}
+
+            <li class="page-item {% if not pagination.has_next %}disabled{% endif %}">
+                <a class="page-link" aria-label="Berikutnya"
+                   href="{{ url_for(request.endpoint, page=pagination.next_num or pagination.pages, **params) }}">&raquo;</a>
+            </li>
+        </ul>
+    </nav>
+    {% endif %}
+
+    {% if per_page_select %}
+    <form method="GET" class="d-flex align-items-center gap-2">
+        {% for key in ['q', 'status', 'stok'] if request.args.get(key) %}
+        <input type="hidden" name="{{ key }}" value="{{ request.args.get(key) }}">
+        {% endfor %}
+        <small class="text-muted text-nowrap">Per halaman</small>
+        <select name="per_page" class="form-select form-select-sm w-auto"
+                onchange="this.form.submit()">
+            {% for size in [10, 25, 50, 100] %}
+            <option value="{{ size }}" {% if size == pagination.per_page %}selected{% endif %}>{{ size }}</option>
+            {% endfor %}
+        </select>
+    </form>
+    {% endif %}
+</div>
+{% endif %}
+{% endmacro %}
+
+
+{# Form pencarian di server: mencari di semua data, bukan hanya halaman aktif. #}
+{% macro render_search(q, placeholder, extra_class='') %}
+<form method="GET" class="d-flex gap-1 {{ extra_class }}" role="search">
+    {% for key in ['per_page', 'status', 'stok'] if request.args.get(key) %}
+    <input type="hidden" name="{{ key }}" value="{{ request.args.get(key) }}">
+    {% endfor %}
+    <input type="search" name="q" value="{{ q }}" class="form-control"
+           placeholder="{{ placeholder }}" aria-label="{{ placeholder }}" maxlength="100">
+    <button type="submit" class="btn btn-outline-primary" title="Cari">
+        <i class="bi bi-search"></i>
+    </button>
+    {% if q %}
+    <a href="{{ url_for(request.endpoint) }}" class="btn btn-outline-secondary" title="Hapus pencarian">
+        <i class="bi bi-x-lg"></i>
+    </a>
+    {% endif %}
+</form>
+{% endmacro %}
